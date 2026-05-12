@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mail</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Google Sans',Roboto,Arial,sans-serif;background:#f6f8fc;color:#202124;}
+
+/* THEME VARS */
+body.gmail{
+  --bg-app:#f6f8fc;--bg-sidebar:#f6f8fc;--bg-list:#fff;--bg-hover:#f2f6fc;
+  --bg-active:#d3e3fd;--bg-search:#eaf1fb;--bg-compose:#c2e7ff;
+  --txt:#202124;--txt2:#5f6368;--txt3:#444746;
+  --border:#e0e0e0;--border2:#f0f0f0;--accent:#1a73e8;
+  --star:#f4b400;--unread-dot:#1a73e8;
+  --font:'Google Sans',Roboto,Arial,sans-serif;
+  --sidebar-w:256px;--r-compose:16px;--r-nav:0 16px 16px 0;--r-list:16px;
+}
+body.outlook{
+  --bg-app:#f3f2f1;--bg-sidebar:#fff;--bg-list:#fff;--bg-hover:#edebe9;
+  --bg-active:#deecf9;--bg-search:rgba(255,255,255,.2);--bg-compose:#0078d4;
+  --txt:#201f1e;--txt2:#605e5c;--txt3:#323130;
+  --border:#edebe9;--border2:#edebe9;--accent:#0078d4;
+  --star:#f4b400;--unread-dot:#0078d4;
+  --font:'Segoe UI',system-ui,sans-serif;
+  --sidebar-w:240px;--r-compose:2px;--r-nav:2px;--r-list:0;
+}
+
+/* APP */
+.app{display:flex;flex-direction:column;height:100vh;font-family:var(--font);}
+
+/* TOPBAR */
+.topbar{
+  height:64px;background:var(--bg-app);
+  display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0;
+  border-bottom:1px solid var(--border);
+}
+body.outlook .topbar{background:#0f4a85;border:none;height:48px;}
+.logo-text{font-size:22px;color:#5f6368;min-width:180px;}
+body.outlook .logo-text{font-size:16px;color:#fff;font-weight:600;}
+.topbar-search{
+  flex:1;max-width:720px;background:var(--bg-search);border:none;
+  border-radius:24px;padding:10px 20px;font-size:15px;
+  font-family:var(--font);color:var(--txt);outline:none;
+  transition:background .2s,box-shadow .2s;
+}
+body.outlook .topbar-search{border-radius:2px;color:#fff;}
+body.outlook .topbar-search::placeholder{color:rgba(255,255,255,.7);}
+.topbar-search:focus{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15);color:#202124;}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px;}
+.avatar{width:32px;height:32px;border-radius:50%;background:#4285f4;color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;}
+body.outlook .avatar{background:#0078d4;}
+.theme-sw{display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.06);
+  border-radius:20px;padding:3px;border:1px solid rgba(0,0,0,.1);}
+body.outlook .theme-sw{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);}
+.theme-btn{padding:3px 10px;border-radius:14px;border:none;background:transparent;
+  font-size:12px;cursor:pointer;color:var(--txt2);font-family:var(--font);transition:all .15s;}
+body.outlook .theme-btn{color:rgba(255,255,255,.8);}
+.theme-btn.active{background:#fff;color:var(--accent);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+
+/* BODY */
+.body-layout{display:flex;flex:1;overflow:hidden;}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);background:var(--bg-sidebar);
+  display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0;padding:8px 0;}
+body.outlook .sidebar{border-right:1px solid var(--border);}
+.compose-btn{
+  margin:4px 12px 12px;background:var(--bg-compose);border:none;
+  border-radius:var(--r-compose);padding:14px 20px;font-size:14px;font-weight:500;
+  color:var(--txt);cursor:pointer;display:flex;align-items:center;gap:10px;
+  width:calc(100% - 24px);font-family:var(--font);transition:box-shadow .15s;
+}
+body.outlook .compose-btn{color:#fff;justify-content:center;}
+.compose-btn:hover{box-shadow:0 2px 6px rgba(0,0,0,.2);}
+.nav-item{
+  display:flex;align-items:center;gap:14px;padding:4px 16px 4px 24px;
+  height:32px;border-radius:var(--r-nav);font-size:14px;color:var(--txt3);
+  cursor:pointer;margin-right:12px;transition:background .1s;user-select:none;
+}
+body.outlook .nav-item{margin-right:0;padding-left:20px;}
+.nav-item:hover{background:var(--bg-hover);}
+.nav-item.active{background:var(--bg-active);font-weight:600;}
+body.outlook .nav-item.active{border-left:3px solid var(--accent);padding-left:17px;}
+.nav-count{margin-left:auto;font-size:12px;color:var(--txt2);font-weight:400;}
+.nav-sep{height:1px;background:var(--border);margin:6px 12px;}
+.nav-section{
+  display:flex;align-items:center;gap:10px;padding:6px 16px 6px 24px;
+  font-size:12px;font-weight:600;color:var(--txt2);cursor:pointer;
+  letter-spacing:.5px;text-transform:uppercase;user-select:none;
+}
+body.outlook .nav-section{padding-left:20px;}
+.nav-section:hover{background:var(--bg-hover);}
+.nav-arrow{margin-left:auto;font-size:10px;transition:transform .2s;display:inline-block;}
+.nav-arrow.open{transform:rotate(90deg);}
+.nav-sub{
+  display:flex;align-items:center;gap:12px;padding:3px 16px 3px 36px;
+  height:28px;border-radius:var(--r-nav);font-size:13px;color:var(--txt3);
+  cursor:pointer;margin-right:12px;transition:background .1s;user-select:none;
+}
+body.outlook .nav-sub{margin-right:0;border-radius:0;}
+.nav-sub:hover{background:var(--bg-hover);}
+.nav-sub.active{background:var(--bg-active);font-weight:600;}
+body.outlook .nav-sub.active{border-left:3px solid var(--accent);padding-left:33px;}
+.nav-sub-count{margin-left:auto;font-size:11px;color:var(--txt2);}
+
+/* MAIN */
+.main-content{flex:1;display:flex;overflow:hidden;}
+body.gmail .main-content{flex-direction:column;}
+body.outlook .main-content{flex-direction:row;}
+
+/* LIST PANEL */
+.list-panel{background:var(--bg-list);overflow-y:auto;display:flex;flex-direction:column;}
+body.gmail .list-panel{flex:1;margin:4px 16px 16px;border-radius:var(--r-list);}
+body.outlook .list-panel{width:340px;flex-shrink:0;border-right:1px solid var(--border);}
+
+/* EMAIL ROW */
+.email-row{
+  display:flex;align-items:center;padding:0 16px;min-height:56px;
+  border-bottom:1px solid var(--border2);cursor:pointer;position:relative;
+  transition:background .1s;gap:8px;user-select:none;
+}
+.email-row:hover{background:var(--bg-hover);}
+body.gmail .email-row:hover{box-shadow:inset 1px 0 0 #dadce0,inset -1px 0 0 #dadce0;}
+.email-row.selected{background:var(--bg-active);}
+body.outlook .email-row.selected{border-left:3px solid var(--accent);}
+/* unread indicator */
+.unread-bar{position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--unread-dot);display:none;}
+body.outlook .email-row.unread .unread-bar{display:block;}
+body.gmail .email-row.unread::before{
+  content:'';position:absolute;left:4px;width:8px;height:8px;
+  border-radius:50%;background:var(--unread-dot);top:50%;transform:translateY(-50%);
+}
+.email-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:12px;font-weight:600;color:#fff;flex-shrink:0;}
+body.gmail .email-avatar{display:none;}
+.email-check{width:18px;height:18px;border:1.5px solid #bbb;border-radius:50%;flex-shrink:0;margin-left:8px;}
+body.outlook .email-check{display:none;}
+.email-star{font-size:16px;flex-shrink:0;cursor:pointer;color:#c5c5c5;transition:color .15s;line-height:1;}
+.email-row.starred .email-star{color:var(--star);}
+.email-star:hover{color:var(--star);}
+.email-info{flex:1;min-width:0;}
+.email-top{display:flex;align-items:baseline;gap:8px;margin-bottom:2px;}
+.email-sender{font-size:14px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;}
+.email-row.unread .email-sender{font-weight:700;}
+body.outlook .email-row.unread .email-sender{font-weight:600;}
+.email-time{font-size:12px;color:var(--txt2);flex-shrink:0;}
+.email-row.unread .email-time{font-weight:600;color:var(--txt);}
+.email-subj{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.subj{color:var(--txt);}
+.email-row.unread .subj{font-weight:600;}
+.prev{color:var(--txt2);}
+
+/* GMAIL DETAIL */
+#gmail-detail{display:none;flex-direction:column;flex:1;background:#fff;overflow-y:auto;}
+
+/* OUTLOOK PREVIEW */
+#outlook-preview{flex:1;background:#fff;overflow-y:auto;display:flex;flex-direction:column;}
+body.gmail #outlook-preview{display:none;}
+.preview-empty{flex:1;display:flex;align-items:center;justify-content:center;
+  color:var(--txt2);font-size:15px;flex-direction:column;gap:12px;}
+.preview-empty-icon{font-size:48px;opacity:.4;}
+
+/* DETAIL CONTENT */
+.detail-wrap{padding:24px 40px 40px;max-width:860px;}
+body.outlook .detail-wrap{padding:24px 32px 40px;max-width:100%;}
+.detail-back{
+  display:inline-flex;align-items:center;gap:6px;background:none;border:none;
+  cursor:pointer;color:var(--txt2);font-size:14px;padding:6px 10px;
+  border-radius:4px;font-family:var(--font);margin-bottom:8px;
+}
+.detail-back:hover{background:var(--bg-hover);color:var(--accent);}
+body.outlook .detail-back{display:none;}
+.detail-subject{font-size:24px;font-weight:400;color:var(--txt);margin-bottom:16px;line-height:1.3;}
+body.outlook .detail-subject{font-size:20px;font-weight:600;margin-bottom:12px;}
+.detail-meta{display:flex;align-items:center;gap:12px;padding:12px 0;
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:24px;}
+.detail-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:15px;font-weight:600;color:#fff;flex-shrink:0;}
+.detail-meta-name{font-size:14px;font-weight:600;}
+.detail-meta-to{font-size:12px;color:var(--txt2);}
+.detail-meta-time{font-size:12px;color:var(--txt2);margin-left:auto;}
+.detail-body{font-size:14px;line-height:1.9;color:var(--txt);}
+.detail-body p{margin-bottom:12px;}
+.attach-btn{
+  display:inline-flex;align-items:center;gap:14px;border:1px solid var(--border);
+  border-radius:8px;padding:12px 18px;margin-top:20px;cursor:pointer;
+  background:#fff;transition:background .15s,box-shadow .15s;font-family:var(--font);
+}
+body.outlook .attach-btn{border-radius:2px;}
+.attach-btn:hover{background:var(--bg-hover);box-shadow:0 2px 6px rgba(0,0,0,.1);}
+.attach-icon{width:36px;height:36px;background:var(--accent);border-radius:4px;
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;flex-shrink:0;}
+.attach-name{font-size:13px;font-weight:600;color:var(--txt);}
+.attach-meta{font-size:11px;color:var(--txt2);margin-top:2px;}
+.read-btn{
+  display:inline-flex;align-items:center;gap:8px;margin-top:20px;margin-left:12px;
+  padding:10px 20px;background:var(--accent);color:#fff;border:none;border-radius:4px;
+  font-size:14px;font-weight:500;cursor:pointer;font-family:var(--font);transition:opacity .15s;
+}
+body.outlook .read-btn{border-radius:2px;}
+.read-btn:hover{opacity:.9;}
+
+/* CHAPTER MODAL */
+.modal-ov{
+  position:fixed;inset:0;background:rgba(0,0,0,.5);
+  display:none;align-items:center;justify-content:center;z-index:100;
+}
+.modal-ov.open{display:flex;}
+.modal-box{
+  background:#fff;border-radius:8px;padding:32px;width:480px;
+  max-height:80vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.25);
+}
+body.outlook .modal-box{border-radius:2px;}
+.modal-title{font-size:20px;font-weight:600;margin-bottom:6px;color:var(--txt);}
+.modal-sub{font-size:13px;color:var(--txt2);margin-bottom:20px;}
+.modal-ch{
+  display:flex;align-items:center;gap:12px;padding:12px 16px;
+  border-radius:6px;cursor:pointer;transition:background .1s;border:1px solid transparent;
+}
+.modal-ch:hover{background:var(--bg-hover);border-color:var(--border);}
+.modal-ch-num{font-size:12px;color:var(--txt2);min-width:24px;}
+.modal-ch-name{font-size:14px;color:var(--txt);}
+.modal-cancel{margin-top:20px;padding:8px 20px;background:none;border:1px solid var(--border);
+  border-radius:4px;cursor:pointer;font-size:13px;color:var(--txt2);font-family:var(--font);}
+.modal-cancel:hover{background:var(--bg-hover);}
+
+/* DOC OVERLAY */
+#doc-overlay{
+  position:fixed;inset:0;background:#f8f9fa;z-index:200;
+  display:none;flex-direction:column;
+}
+#doc-overlay.open{display:flex;}
+
+/* DOC TOPBAR */
+.doc-topbar{
+  background:#fff;border-bottom:1px solid #e0e0e0;
+  padding:6px 16px;display:flex;align-items:center;gap:12px;
+  flex-shrink:0;min-height:52px;
+}
+.doc-back{background:none;border:none;cursor:pointer;color:#5f6368;font-size:13px;
+  display:flex;align-items:center;gap:4px;padding:6px 10px;border-radius:4px;font-family:inherit;}
+.doc-back:hover{background:#f1f3f4;}
+.doc-icon{width:28px;height:28px;flex-shrink:0;}
+.doc-title-wrap{display:flex;flex-direction:column;flex:1;min-width:0;}
+.doc-title-inp{
+  font-size:18px;font-weight:400;border:none;outline:none;color:#202124;
+  font-family:inherit;background:transparent;border-radius:4px;padding:2px 6px;max-width:500px;
+}
+.doc-title-inp:hover{background:#f1f3f4;}
+.doc-title-inp:focus{background:#e8f0fe;}
+.doc-saved{font-size:11px;color:#80868b;padding-left:6px;margin-top:1px;}
+
+/* DOC MENUBAR */
+.doc-menubar{background:#fff;padding:2px 16px;display:flex;align-items:center;
+  gap:2px;border-bottom:1px solid #f0f0f0;flex-shrink:0;}
+.menu-btn{padding:4px 10px;border-radius:4px;border:none;background:transparent;
+  font-size:13px;color:#444;cursor:pointer;font-family:inherit;}
+.menu-btn:hover{background:#f1f3f4;}
+
+/* DOC TOOLBAR */
+.doc-toolbar{background:#fff;padding:4px 16px;display:flex;align-items:center;
+  gap:3px;flex-wrap:wrap;border-bottom:1px solid #e0e0e0;flex-shrink:0;min-height:44px;}
+.tb-sep{width:1px;height:22px;background:#e0e0e0;margin:0 4px;flex-shrink:0;}
+.tb-btn{width:28px;height:28px;border-radius:4px;border:none;background:transparent;
+  cursor:pointer;font-family:inherit;font-size:13px;color:#444;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.tb-btn:hover{background:#f1f3f4;}
+.tb-btn.on{background:#e8f0fe;color:#1a73e8;}
+.tb-sel{height:28px;border:1px solid #e0e0e0;border-radius:4px;background:#fff;
+  font-size:13px;color:#444;padding:0 6px;cursor:pointer;font-family:inherit;outline:none;}
+.tb-sel:hover{border-color:#aaa;}
+.tb-size{width:48px;height:28px;border:1px solid #e0e0e0;border-radius:4px;
+  text-align:center;font-size:13px;font-family:inherit;background:#fff;color:#444;
+  outline:none;padding:0;}
+.tb-size:focus{border-color:#1a73e8;}
+.mode-toggle{margin-left:auto;display:flex;align-items:center;gap:4px;
+  background:#f1f3f4;border-radius:20px;padding:3px;}
+.mode-btn{padding:4px 12px;border-radius:16px;border:none;background:transparent;
+  font-size:12px;cursor:pointer;color:#5f6368;transition:all .15s;font-family:inherit;white-space:nowrap;}
+.mode-btn.on{background:#fff;color:#1a73e8;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15);}
+
+/* GEN BAR */
+.gen-bar{display:none;align-items:center;gap:8px;padding:6px 20px;
+  background:#e8f0fe;border-bottom:1px solid #d2e3fc;font-size:12px;color:#1a73e8;flex-shrink:0;}
+.dots{display:inline-flex;gap:4px;}
+.dots span{width:6px;height:6px;border-radius:50%;background:#1a73e8;animation:dp 1.2s infinite;}
+.dots span:nth-child(2){animation-delay:.2s;}
+.dots span:nth-child(3){animation-delay:.4s;}
+@keyframes dp{0%,80%,100%{opacity:.3;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+
+/* DOC PAGE */
+.doc-scroll{flex:1;overflow-y:auto;display:flex;justify-content:center;padding:48px 16px;}
+.doc-page{
+  background:#fff;width:816px;min-height:1056px;padding:96px;
+  box-shadow:0 1px 4px rgba(0,0,0,.2),0 4px 16px rgba(0,0,0,.06);
+  position:relative;cursor:text;
+}
+.page-ch-label{font-size:11px;color:#9aa0a6;letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;}
+.page-novel-title{font-size:22px;font-weight:700;color:#202124;margin-bottom:8px;font-family:'Georgia',serif;}
+.page-ch-name{font-size:14px;color:#5f6368;margin-bottom:40px;padding-bottom:16px;border-bottom:1px solid #e8eaed;}
+#doc-content{
+  font-size:14px;line-height:2.1;color:#202124;white-space:pre-wrap;
+  outline:none;min-height:400px;font-family:'Georgia',serif;
+}
+.hint{color:#9aa0a6;font-style:italic;font-family:'Georgia',serif;font-size:14px;pointer-events:none;}
+.cur{display:inline-block;width:2px;height:1.1em;background:#202124;
+  animation:blink 1s step-end infinite;vertical-align:text-bottom;margin-left:1px;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.doc-status{background:#fff;border-top:1px solid #e0e0e0;padding:4px 20px;
+  font-size:11px;color:#80868b;display:flex;align-items:center;gap:16px;flex-shrink:0;}
+.status-r{margin-left:auto;}
+</style>
+</head>
+<body class="gmail">
+<div class="app">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <span class="logo-text" id="logo">Gmail</span>
+  <input class="topbar-search" placeholder="Search mail" id="search" />
+  <div class="topbar-right">
+    <div class="theme-sw">
+      <button class="theme-btn active" onclick="setTheme('gmail')">Gmail</button>
+      <button class="theme-btn" onclick="setTheme('outlook')">Outlook</button>
+    </div>
+    <div class="avatar">M</div>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="body-layout">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <button class="compose-btn" id="compose-btn">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor"/></svg>
+    Compose
+  </button>
+  <div class="nav-item active" id="nav-all" onclick="showCat('all',this)">
+    <span>📥</span> Inbox <span class="nav-count" id="unread-ct">6</span>
+  </div>
+  <div class="nav-item" onclick="showCat('starred',this)">
+    <span>⭐</span> Starred
+  </div>
+  <div class="nav-item"><span>🕐</span> Snoozed</div>
+  <div class="nav-item"><span>📤</span> Sent</div>
+  <div class="nav-item"><span>📄</span> Drafts <span class="nav-count">2</span></div>
+  <div class="nav-sep"></div>
+  <div class="nav-section" onclick="toggleGenres()">
+    <span>📚</span> Categories
+    <span class="nav-arrow open" id="genres-arrow">▶</span>
+  </div>
+  <div id="genres-list"></div>
+</div>
+
+<!-- MAIN -->
+<div class="main-content">
+  <div class="list-panel" id="list-panel">
+    <div id="email-list"></div>
+  </div>
+  <div id="gmail-detail">
+    <div class="detail-wrap">
+      <button class="detail-back" onclick="closeDetail()">← Back to Inbox</button>
+      <div id="gmail-detail-body"></div>
+    </div>
+  </div>
+  <div id="outlook-preview">
+    <div class="preview-empty" id="preview-empty">
+      <span class="preview-empty-icon">✉️</span>
+      Select a message to read
+    </div>
+    <div class="detail-wrap" id="outlook-detail-body" style="display:none;"></div>
+  </div>
+</div>
+
+</div><!-- body-layout -->
+</div><!-- app -->
+
+<!-- CHAPTER MODAL -->
+<div class="modal-ov" id="ch-modal">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-sub">Select a chapter to begin reading</div>
+    <div id="modal-chapters"></div>
+    <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- DOC OVERLAY -->
+<div id="doc-overlay">
+  <div class="doc-topbar">
+    <button class="doc-back" onclick="closeDoc()">← Close</button>
+    <svg class="doc-icon" viewBox="0 0 28 28">
+      <rect width="28" height="28" rx="4" fill="#4285f4"/>
+      <rect x="6" y="7" width="16" height="2" rx="1" fill="white"/>
+      <rect x="6" y="12" width="16" height="2" rx="1" fill="white"/>
+      <rect x="6" y="17" width="10" height="2" rx="1" fill="white"/>
+    </svg>
+    <div class="doc-title-wrap">
+      <input class="doc-title-inp" id="doc-title" value="Document.docx"/>
+      <div class="doc-saved" id="doc-saved">All changes saved to Drive</div>
+    </div>
+  </div>
+  <div class="doc-menubar">
+    <button class="menu-btn">File</button>
+    <button class="menu-btn">Edit</button>
+    <button class="menu-btn">View</button>
+    <button class="menu-btn">Insert</button>
+    <button class="menu-btn">Format</button>
+    <button class="menu-btn">Tools</button>
+    <button class="menu-btn">Help</button>
+  </div>
+  <div class="doc-toolbar">
+    <button class="tb-btn" onclick="execCmd('undo')" title="Undo">↩</button>
+    <button class="tb-btn" onclick="execCmd('redo')" title="Redo">↪</button>
+    <div class="tb-sep"></div>
+    <select class="tb-sel" id="tb-font" onchange="setFont(this.value)">
+      <option value="Georgia">Georgia</option>
+      <option value="'Times New Roman'">Times New Roman</option>
+      <option value="Arial">Arial</option>
+      <option value="'Courier New'">Courier New</option>
+      <option value="Verdana">Verdana</option>
+    </select>
+    <div class="tb-sep"></div>
+    <input class="tb-size" type="number" id="tb-size" value="14" min="6" max="96" onchange="setSize(this.value)"/>
+    <div class="tb-sep"></div>
+    <button class="tb-btn" id="btn-b" onclick="fmt('bold')" title="Bold"><b>B</b></button>
+    <button class="tb-btn" id="btn-i" onclick="fmt('italic')" title="Italic"><i>I</i></button>
+    <button class="tb-btn" id="btn-u" onclick="fmt('underline')" title="Underline"><u>U</u></button>
+    <div class="tb-sep"></div>
+    <label class="tb-btn" title="Text color" style="position:relative;overflow:hidden;">
+      <span style="font-size:12px;font-weight:700;">A</span>
+      <input type="color" value="#202124" style="position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;" onchange="execCmd('foreColor',this.value)"/>
+    </label>
+    <div class="tb-sep"></div>
+    <button class="tb-btn" onclick="execCmd('justifyLeft')" title="Left">≡</button>
+    <button class="tb-btn" onclick="execCmd('justifyCenter')" title="Center">☰</button>
+    <button class="tb-btn" onclick="execCmd('justifyRight')" title="Right">≣</button>
+    <div class="tb-sep"></div>
+    <button class="tb-btn" onclick="execCmd('insertUnorderedList')" title="Bullets">•≡</button>
+    <button class="tb-btn" onclick="execCmd('insertOrderedList')" title="Numbers">1≡</button>
+    <div class="tb-sep"></div>
+    <button class="tb-btn" onclick="execCmd('outdent')" title="Outdent">⇤</button>
+    <button class="tb-btn" onclick="execCmd('indent')" title="Indent">⇥</button>
+    <div class="mode-toggle">
+      <span style="font-size:11px;color:#5f6368;padding:0 4px;">Mode:</span>
+      <button class="mode-btn on" id="m-letter" onclick="setMode('letter')">Letter</button>
+      <button class="mode-btn" id="m-word" onclick="setMode('word')">Word</button>
+      <button class="mode-btn" id="m-sentence" onclick="setMode('sentence')">Sentence</button>
+      <button class="mode-btn" id="m-auto" onclick="setMode('auto')">Auto</button>
+    </div>
+  </div>
+  <div class="gen-bar" id="gen-bar">
+    <div class="dots"><span></span><span></span><span></span></div>
+    Generating chapter content...
+  </div>
+  <div class="doc-scroll" onclick="focusTrap()">
+    <div class="doc-page">
+      <div class="page-ch-label" id="page-ch-label">CHAPTER 1</div>
+      <div class="page-novel-title" id="page-novel-title"></div>
+      <div class="page-ch-name" id="page-ch-name"></div>
+      <div id="doc-content" contenteditable="true" spellcheck="false">
+        <span class="hint" id="hint">Start typing to begin reading the story...</span>
+      </div>
+      <span class="cur" id="cur" style="display:none;"></span>
+    </div>
+  </div>
+  <div class="doc-status">
+    <span id="status-txt">Click on the page and start typing</span>
+    <span class="status-r" id="wc">0 words</span>
+  </div>
+  <input id="trap" style="position:fixed;opacity:0;width:1px;height:1px;top:0;left:0;" autocomplete="off" spellcheck="false"/>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────
+const NOVELS_DATA={categories:[{id:"reincarnation",label:"Reincarnation & Revenge",icon:"🔄",novels:[{id:"r1",title:"The Day Before I Said I Do",preview:"She woke up the morning of her wedding — and remembered everything.",time:"9:41 AM",unread:true,starred:true,synopsis:"On the morning of her wedding, Elara Vale opens her eyes and realizes she has lived this life before.\n\nIn her last life, she married Dorian Ashwood believing his every promise — and spent eight years watching him funnel her family's fortune to his secret mistress before arranging a convenient \"accident\" to collect her inheritance. She died cold, alone, and utterly fooled.\n\nNow she's back. The vows haven't been spoken. The ink on the prenuptial agreement is still wet. And this time, Elara has no intention of playing the devoted wife.\n\nBut dismantling Dorian's empire piece by piece is harder when he's looking at her like he actually loves her — and when the man she dismissed as \"just her driver\" turns out to be the silent heir of a rival dynasty who has been watching over her for reasons she doesn't yet understand.\n\nA slow-burn reincarnation romance about a woman who came back to burn it all down — and found something worth building instead.",chapters:["Chapter 1: The Morning I Remembered","Chapter 2: The Prenuptial Clause","Chapter 3: A Driver Who Notices Too Much","Chapter 4: The Mistress in the Garden","Chapter 5: Setting Fire to the Guest List"]},{id:"r2",title:"I Was the Villain's Forgotten Sister",preview:"Everyone remembered the villain. Nobody remembered the girl who made him.",time:"Yesterday",unread:true,starred:false,synopsis:"Mira Solenne died having never been the protagonist of anything.\n\nIn the novel she'd read a hundred times, her brother Caden was the villain — the cold-blooded duke who burned the kingdom for a woman who never loved him. Mira herself barely merited a footnote: \"the sister, deceased, cause unknown.\"\n\nNow she's been reborn into that footnote. And she knows exactly what her brother is going to become.\n\nThe easy choice would be to leave. Take her dowry, marry someone quiet, and survive the story's carnage from a safe distance. But Mira remembers the boy Caden used to be before the betrayals hollowed him out — and she can't make herself walk away.\n\nThe problem is that changing Caden's fate means getting entangled with the Crown Prince, the scheming Marquess, and the mysterious foreign ambassador who seems to already know who she is.\n\nA reincarnation story about the girl who decided a footnote wasn't good enough — and rewrote the whole chapter.",chapters:["Chapter 1: Footnote, Deceased","Chapter 2: The Brother I Have to Save","Chapter 3: A Crown Prince Who Asks Too Many Questions","Chapter 4: What the Ambassador Knows","Chapter 5: Rewriting the Villain's Origin"]},{id:"r3",title:"My Ex-Husband's New Wife Is Me",preview:"He divorced her in one life. In the next, he's trying to marry her again.",time:"Mon",unread:false,starred:true,synopsis:"In her first life, Sera Chen gave her best years to a marriage that ended in a single text message: \"I want a divorce. Don't make it difficult.\"\n\nShe didn't make it difficult. She signed the papers, moved out, and cried herself into a new life — which then ended abruptly at thirty-four when a bus ran a red light.\n\nShe woke up twenty-two again, a month before she first met him.\n\nThe smart thing would be to avoid Lucas Wren entirely. The problem is that they work at the same company, sit three desks apart, and he keeps finding excuses to bring her coffee.\n\nA second-chance romance about a woman who came back to do better — and had to decide what \"better\" actually meant.",chapters:["Chapter 1: Twenty-Two Again","Chapter 2: Three Desks Apart","Chapter 3: The Coffee Problem","Chapter 4: What I Gave Up","Chapter 5: Choosing Differently"]},{id:"r4",title:"The Empress Bows to No One",preview:"She was executed for a treason she didn't commit. She came back to commit it.",time:"Sun",unread:false,starred:false,synopsis:"Lady Isadora Vane was executed at thirty-one for conspiring against the crown — a charge fabricated by the three women she had called her closest allies.\n\nShe knelt at the block thinking of all the things she should have done differently. She should have been colder. Sharper. Less trusting of people who smiled too easily.\n\nThen she woke up at nineteen, the day she arrived at court for the first time.\n\nAn icy, calculated reincarnation story about a woman who came back and decided to stop being kind.",chapters:["Chapter 1: The Block and the Beginning","Chapter 2: Arriving at Court (Again)","Chapter 3: Three Smiling Women","Chapter 4: An Emperor Who Notices","Chapter 5: The First Move"]}]},{id:"cultivation",label:"Cultivation & Xianxia",icon:"⚡",novels:[{id:"c1",title:"The Sect Doesn't Know I'm Already Dead",preview:"He survived the tribulation no one survives. Now he has to pretend he didn't.",time:"8:15 AM",unread:true,starred:false,synopsis:"Wei Liang survived the Heaven-Shattering Tribulation.\n\nHe's the first person in three thousand years to do so — which would be a cause for celebration if the tribulation wasn't supposed to be unseeable, unknowable, and completely impossible to survive without ascending.\n\nSo he tells no one. He walks back to the Misty Peak Sect, checks in with his disciples, complains about the cafeteria food, and pretends the last three days didn't happen.\n\nThe problem is that surviving the tribulation changed him in ways he can't fully control. His spiritual sense now extends three mountains in every direction. He accidentally read the sect leader's surface thoughts at breakfast.\n\nA cultivation story about a man trying very hard to appear ordinary — and failing in increasingly entertaining ways.",chapters:["Chapter 1: The Tribulation I Wasn't Supposed to Survive","Chapter 2: Cafeteria Complaints and Hidden Power","Chapter 3: A Junior Disciple Who Notices Too Much","Chapter 4: The Sect Leader's Suspicious Thoughts","Chapter 5: How Long Can I Keep This Up"]},{id:"c2",title:"Ten Thousand Years in the Demon Realm",preview:"She was sealed away as a punishment. She used the time productively.",time:"11:02 AM",unread:true,starred:true,synopsis:"For crimes against the immortal court — specifically, refusing to marry the Celestial Emperor's third son and then setting his pavilion on fire — cultivator Shen Yue was sealed into a jade prison and cast into the Demon Realm for ten thousand years.\n\nThe Celestial Court expected her to emerge broken, humbled, and grateful for any mercy they offered.\n\nThey forgot that Shen Yue was already the most disciplined cultivator of her generation before they imprisoned her. Ten thousand years of uninterrupted cultivation turned her into something the immortal realm has no framework for.\n\nA story about a woman who was punished with solitude and came out the other end impossible to intimidate.",chapters:["Chapter 1: Ten Thousand Years, Alone","Chapter 2: The Demon King Who Waited","Chapter 3: An Emperor I Once Refused","Chapter 4: What the Immortal Realm Became","Chapter 5: I Am No Longer Asking Permission"]},{id:"c3",title:"My Master Thinks I'm Talentless",preview:"His spiritual roots tested as zero. His master keeps him out of pity. He keeps his mouth shut.",time:"Tue",unread:false,starred:false,synopsis:"When Feng Dao's spiritual roots were tested at the annual assessment, the needle didn't move at all. Zero affinity. No talent.\n\nHis master kept him on out of something between guilt and pity — assigning him to sweep the library courtyard and carry water and stay out of the way of students with real potential.\n\nFeng Dao said nothing about the jade slip a dying wanderer pressed into his hands containing a cultivation method so old it predated the current heaven's order.\n\nHe sweeps his courtyard. He carries his water. He cultivates between midnight and dawn. And he waits.",chapters:["Chapter 1: The Needle That Didn't Move","Chapter 2: The Jade Slip and the Dying Wanderer","Chapter 3: Sweeping Courtyards, Cultivating in Secret","Chapter 4: A Method Older Than the Heavenly Order","Chapter 5: Surpassing the Elders Quietly"]},{id:"c4",title:"The Villain Cultivator's Soft Spot",preview:"The most feared demon cultivator in the realm. Completely undone by one small herbalist.",time:"Wed",unread:false,starred:false,synopsis:"In every version of the story told around sect fires, Ren Jiuye is the monster.\n\nWhat the stories don't mention is the small medicinal herb garden maintained by a woman named Luo Qinghe who somehow wandered into the demon realm three years ago, decided the soil composition was interesting, and never left.\n\nShe brings him tea without asking and tells him when she thinks his decisions are shortsighted with the bluntness of someone who has decided she's perfectly safe.\n\nShe is not perfectly safe. And Ren Jiuye has found, to his genuine consternation, that he has reorganized his entire military strategy to ensure nothing threatens her herb garden.",chapters:["Chapter 1: The Monster and the Herb Garden","Chapter 2: Tea Without Asking","Chapter 3: She Has No Idea","Chapter 4: Reorganizing Strategy for Herbs","Chapter 5: The Four Sects and the One Problem"]}]},{id:"litrpg",label:"System & LitRPG",icon:"⚙️",novels:[{id:"s1",title:"My System Is Aggressively Unhelpful",preview:"Every other transmigrator got combat skills. She got a cooking system with opinions.",time:"10:07 AM",unread:true,starred:true,synopsis:"When Jade Carter died and woke up in a fantasy kingdom, she expected a combat system.\n\nShe got the [Supreme Culinary System], which opened with: ⚠ HOST ASSESSMENT COMPLETE. CURRENT COOKING LEVEL: EMBARRASSING. RECOMMENDED ACTION: START WITH BOILING WATER.\n\nThe system has opinions about everything. It rates her knife work in real time. It interrupts tense diplomatic negotiations to inform her that her soufflé is ready. It once refused to give her a quest until she apologized to a vegetable.\n\nIn a kingdom where the last three harvests have failed, a woman who can actually feed people turns out to be more politically powerful than any sword-wielder.",chapters:["Chapter 1: ⚠ COOKING LEVEL: EMBARRASSING","Chapter 2: Negative Points and an Apology to a Carrot","Chapter 3: A Kingdom Running Out of Food","Chapter 4: The General Who Keeps Coming Back","Chapter 5: Turns Out Feeding People Is Power"]},{id:"s2",title:"I Maxed Out the Wrong Stat",preview:"Everyone else built for combat. He put every point into Luck. The system is having an existential crisis.",time:"2:30 PM",unread:false,starred:false,synopsis:"When the System appeared and assigned humanity stat points, every serious Player put their points into Strength, Agility, or Mana.\n\nEthan Park put all forty of his starting points into Luck.\n\nThe System generated a notification: ⚠ UNUSUAL BUILD DETECTED. ARE YOU SURE?\n\nHe was sure.\n\nAt 40 Luck, random events started resolving in ways that defied probability. A dragon fell asleep on top of him and he just waited it out.\n\nA system story about a man who broke the genre's math.",chapters:["Chapter 1: Forty Points Into Luck","Chapter 2: ⚠ ARE YOU SURE?","Chapter 3: When Probability Stops Applying","Chapter 4: The Dragon Nap Incident","Chapter 5: What 40 Luck Actually Does"]},{id:"s3",title:"The Dungeon Loves Me Back",preview:"He was supposed to clear the dungeon. The dungeon had other ideas.",time:"Fri",unread:false,starred:false,synopsis:"Dungeons aren't supposed to be sentient. So when Solo Raider Marcus Hale descended into the newly-awakened Abyssal Dungeon and heard a voice say \"finally, someone interesting\" through the walls, he assumed he was more tired than he thought.\n\nThen the dungeon started cheating. Not against him — for him.\n\nA dungeon story that asks what happens when the obstacle decides it wants to be your ally.",chapters:["Chapter 1: Finally, Someone Interesting","Chapter 2: The Dungeon That Cheats for You","Chapter 3: A Chair and a Curated Loot Table","Chapter 4: What the Dungeon Is Waiting For","Chapter 5: What You Owe a Sentient Death Trap"]},{id:"s4",title:"Endgame Content, Patch 0.1",preview:"She was a game developer. Now she's inside the game. The code is messier than she expected.",time:"Thu",unread:false,starred:true,synopsis:"Sierra Yun spent three years as a systems designer on Realm of Echoes before dying at her desk.\n\nShe woke up in Realm of Echoes — not the polished final version, but Patch 0.1. Before the balancing passes, before the economy fixes, before they removed the exploit that let you duplicate legendary items.\n\nShe knows every quest, every hidden mechanic, every dungeon layout. She also knows the dev team put a version of herself into the game as an NPC with twelve lines of dialogue.\n\nShe is not going to be that NPC.",chapters:["Chapter 1: I Designed This World","Chapter 2: Patch 0.1 — Everything Is Broken","Chapter 3: The Item Duplication Exploit","Chapter 4: Sierra the Merchant Has Twelve Lines","Chapter 5: Rewriting My Own Questline"]}]},{id:"villainess",label:"Villainess Romance",icon:"👑",novels:[{id:"v1",title:"The Villainess Refuses Her Cue",preview:"She knows she's the villain. She's decided not to be. The plot is not pleased.",time:"9:00 AM",unread:true,starred:true,synopsis:"Cecily Ashford woke up in the body of the villainess three days before the scene where she's supposed to publicly humiliate the heroine.\n\nShe's read the novel. She knows every beat. And she has absolutely no intention of following the script.\n\nThe problem is that the plot has momentum. The narrative itself seems to be pushing back. Twice now, Cecily has found herself standing in exactly the right place to deliver a scripted villain line, mouth already open.\n\nA villainess story about a woman fighting her own genre — and the unexpected complication of a second male lead who seems to have also read the novel.",chapters:["Chapter 1: Three Days Before the Scene","Chapter 2: The Plot Has Momentum","Chapter 3: My Fiancé Writes Letters Now","Chapter 4: A Second Male Lead With Suspicious Knowledge","Chapter 5: Mouth Already Open"]},{id:"v2",title:"Actually, the Duke Prefers the Villain",preview:"The heroine is perfectly lovely. The Duke keeps looking at her scheming older sister instead.",time:"3:15 PM",unread:false,starred:false,synopsis:"Lady Rosalind Vane is doing everything right. She's supposed to spend twelve chapters making the heroine's life difficult, then lose the Duke to her sweet younger rival.\n\nThe Duke, however, is not cooperating.\n\nHe sent her a book last Tuesday — not flowers, a book — on a subject she'd mentioned once in passing six months ago.\n\nHer sister thinks it's hilarious. The narrative seems confused.\n\nA villainess romance where the love interest went off-script first.",chapters:["Chapter 1: The Correct Narrative Arc","Chapter 2: The Duke Appears at Inconvenient Events","Chapter 3: A Book, Not Flowers","Chapter 4: I Have Tried to Redirect Him Twice","Chapter 5: My Sister Thinks This Is Funny"]},{id:"v3",title:"Let the Villainess Rest",preview:"She completed the villain arc perfectly. She just wants to retire to the countryside. They won't let her.",time:"Mon",unread:false,starred:false,synopsis:"Countess Vivienne Marlowe did her job. She was the perfect antagonist for six years.\n\nNow the story is over. She bought a small estate in the northern hills and intends to grow vegetables and never attend another gala.\n\nThe problem is her retirement keeps getting interrupted — first by the heroine who apparently considers Vivienne a friend now (Vivienne did not agree to this), then by the second prince, then by mysterious letters from someone who signs themselves \"a concerned reader.\"\n\nA post-canon story about a villainess who survived her own arc and just wants to be left alone.",chapters:["Chapter 1: Resignation from Court","Chapter 2: The Heroine Considers Us Friends","Chapter 3: The Second Prince's Crisis (Again)","Chapter 4: Letters from a Concerned Reader","Chapter 5: Harder Than Any Scheme"]},{id:"v4",title:"The Villain Was Right All Along",preview:"Twelve novels in this universe. In all of them, she loses. She's tired of losing.",time:"Tue",unread:false,starred:false,synopsis:"In twelve published novels set in the Kingdom of Arenthal, Lady Margot Delacroix appears as the antagonist. She always loses.\n\nThe woman who woke up inside her has read all twelve novels and noticed something: Margot was never actually wrong. Every scheme she ran was in response to a genuine betrayal. The narrative framed her as irredeemable because the story needed her to be, not because she was.\n\nShe's done being the cautionary tale.\n\nA meta-villainess story about reclaiming your own story from the people who wrote you as a lesson.",chapters:["Chapter 1: Twelve Novels, One Woman","Chapter 2: The Pattern Nobody Noticed","Chapter 3: Every Scheme Was Defensive","Chapter 4: The One Who Sees the Pattern Too","Chapter 5: Building Something the Narrative Can't Touch"]}]},{id:"apocalypse",label:"Apocalypse",icon:"🌑",novels:[{id:"a1",title:"The Last Botanist",preview:"Everyone wanted fighters after the collapse. Nobody thought to keep a seed vault specialist.",time:"7:55 AM",unread:true,starred:false,synopsis:"Dr. Nora Vass had one job after the fungal collapse: keep the seed vault intact and find somewhere to plant it.\n\nNora is not a fighter. She's a botanist who once talked a militia commander out of burning her seed cases by explaining in exhaustive detail why he would personally starve within two years if he did.\n\nThe apocalypse wanted warriors. What it got was a woman with seeds, an opinionated AI, and a talent for making people understand that agriculture is not optional.",chapters:["Chapter 1: The Seed Vault and Three Militias","Chapter 2: An AI With a Philosophy Problem","Chapter 3: The Enforcer Who Did 'Logistics'","Chapter 4: Why You Will Personally Starve","Chapter 5: Planting the First Field"]},{id:"a2",title:"Signal Static",preview:"She was a radio operator before the towers fell. She found a signal nobody else can hear.",time:"4:45 PM",unread:false,starred:true,synopsis:"Three years after the Cascade, Petra Solano runs a shortwave radio station from a repurposed water tower.\n\nThen she picks up a signal that isn't coming from anywhere on her frequency map. Someone, somewhere, has maintained pre-Cascade-grade technology. And they're looking for a specific person.\n\nWhen she starts tracing the signal's origin, she begins to suspect the Cascade wasn't a failure. And that the people who know what it actually was have been monitoring her station for two years.",chapters:["Chapter 1: Three Years of Static","Chapter 2: A Signal from Nowhere","Chapter 3: Pre-Cascade Infrastructure","Chapter 4: They've Been Listening","Chapter 5: The Cascade Was Not a Failure"]},{id:"a3",title:"Monster Classification Bureau",preview:"Society collapsed. Someone still has to file the paperwork on new monster species.",time:"Wed",unread:false,starred:false,synopsis:"When the Gates opened and monsters began emerging, humanity's first response was military. Its second response was bureaucratic.\n\nField Classifier Dani Osei loves the Monster Classification Bureau. She has named and formally classified forty-seven species.\n\nA quiet, character-driven apocalypse story about the unglamorous necessary work — and what happens when Dani's newest classification suggests something about the Gates that leadership doesn't want classified.",chapters:["Chapter 1: Forty-Seven Species and Counting","Chapter 2: Three Days for Morphological Data","Chapter 3: The Report That Changed Protocols","Chapter 4: Species 48 Shouldn't Exist","Chapter 5: What the Bureau Doesn't Want Filed"]},{id:"a4",title:"We Built This City on Borrowed Time",preview:"The settlement has eighteen months before the water runs out. The mayor just found out.",time:"Fri",unread:false,starred:false,synopsis:"The Free Settlement of Halcyon has a population of four thousand and an underground aquifer that a geologist just determined will run dry in eighteen months.\n\nMayor Delia Cross has told no one.\n\nA post-apocalyptic political drama about a settlement, a secret, and the woman who has to decide how much truth people can handle.",chapters:["Chapter 1: Eighteen Months","Chapter 2: What Panic Does to Four Thousand People","Chapter 3: The Council Member Who Already Knows","Chapter 4: Seventy Miles Through Hostile Territory","Chapter 5: How Much Truth Is Too Much"]}]},{id:"academy",label:"Academy & School Life",icon:"🎓",novels:[{id:"ac1",title:"The Scholarship Student Knows Too Much",preview:"She's here on merit. Everyone else is here because their family built the library.",time:"8:30 AM",unread:true,starred:false,synopsis:"Maya Ashford is the only student at Elsworth Academy who got in on exam scores alone — scoring higher than anyone in eleven years.\n\nSomewhere in her first semester, Maya became aware that Elsworth Academy has a second curriculum that nobody told her about — one that the legacy students have been navigating since childhood.\n\nAn academy story about class, knowledge, and the difference between being smart and knowing the rules of the game.",chapters:["Chapter 1: Eleven-Year High Score","Chapter 2: The Unspoken Understanding","Chapter 3: The Second Curriculum","Chapter 4: A Student Council President With Feelings","Chapter 5: Smart Versus Knowing the Game"]},{id:"ac2",title:"Rivals, Actually",preview:"They've been competing for first place for three years. Someone just pointed out that's not normal behavior.",time:"1:20 PM",unread:false,starred:true,synopsis:"For three years, every exam at Aldenmere Academy has ended the same way: James Calloway first, Evie Huang second, or vice versa.\n\nThen a third-year student submitted her psychology findings to Evie in a folder labeled: \"You two are not rivals. You are incredibly annoying about each other and I have the behavioral data.\"\n\nEvie has been ignoring the folder for nine days.\n\nA slow-burn academy romance built on three years of exam scores.",chapters:["Chapter 1: Three Years, First and Second","Chapter 2: The Psychology Student's Folder","Chapter 3: Evie Has Been Acting Differently","Chapter 4: James Has a Theory He Isn't Saying","Chapter 5: What the Behavioral Data Shows"]},{id:"ac3",title:"The Worst Group Project Partner",preview:"He has a 4.0 and never shows up. She has a 3.2 and does all the work. The professor paired them.",time:"Tue",unread:false,starred:false,synopsis:"Lena Park was paired with Theo Vasilis for a project worth forty percent of her grade.\n\nTheo has the highest GPA in the department and attends approximately one in three lectures. He showed up at Lena's study table on the second week with coffee and said \"you've been misreading the primary source. I'll show you.\"\n\nHe was right. This is the most irritating thing that has ever happened to her.",chapters:["Chapter 1: Forty Percent of the Final Grade","Chapter 2: He Never Shows Up","Chapter 3: Coffee Without Asking","Chapter 4: You've Been Misreading the Source","Chapter 5: Better Together, Annoyingly"]},{id:"ac4",title:"Please Stop Finding Me Interesting",preview:"She transferred to escape her reputation. Her new school's most notorious student won't leave her alone.",time:"Mon",unread:false,starred:false,synopsis:"Cora Shen transferred to Whitmore Academy specifically to have a boring final year. Head down, grades up, graduation, done.\n\nThe plan did not account for Felix Arden — Whitmore's version of notorious — who noticed Cora in the first week and has been appearing at her lunch table and study spots ever since.\n\nHe seems to be genuinely, specifically curious about her. Cora would like him to stop. She would also like to stop noticing when he doesn't.",chapters:["Chapter 1: A Clean Start","Chapter 2: Felix Arden, Notorious","Chapter 3: He Is Not Flirting (Probably)","Chapter 4: The Library Was Supposed to Be Safe","Chapter 5: Noticing When He Doesn't"]}]},{id:"romance",label:"Modern Romance",icon:"💌",novels:[{id:"m1",title:"My Fake Boyfriend Has Real Opinions",preview:"She hired him to play her boyfriend for one family dinner. He's been opinionated ever since.",time:"11:45 AM",unread:true,starred:false,synopsis:"Nina Cho needed a boyfriend for exactly one event: her cousin's engagement party.\n\nAt the end of the evening, instead of a handshake and a Venmo request, Marcus said \"that was actually interesting\" and asked if she wanted to get dinner sometime.\n\n\"You know I'd be paying you,\" she said.\n\n\"I'm not asking as the service,\" he said.\n\nA modern romance about a fake relationship that refused to stay professional.",chapters:["Chapter 1: One Family Dinner","Chapter 2: The Grandmother Variable","Chapter 3: He Remembered Everything","Chapter 4: Not Asking as the Service","Chapter 5: When the Fiction Gets Complicated"]},{id:"m2",title:"The Wrong Apartment, Again",preview:"He has the wrong key. She has the wrong floor. This has happened three times now.",time:"5:00 PM",unread:false,starred:true,synopsis:"Unit 4B's key also opens unit 5B, and vice versa. When Daniel Park moved into 5B and Sara Lin moved into 4B on the same day, neither read the handover notes.\n\nThey now have an ongoing argument about whose fault the third visit technically was, a shared collection of wrong-apartment objects grown to seventeen items, and a building group chat where they are both very professionally civil.\n\nThe landlord has confirmed the key issue will be fixed \"soon.\"",chapters:["Chapter 1: The Wrong Key System","Chapter 2: The Library Book Return","Chapter 3: The Smoke Alarm Debate","Chapter 4: Seventeen Wrong-Apartment Objects","Chapter 5: What Fixing the Key Would Actually Change"]},{id:"m3",title:"The Structured Rivalry of Our Commute",preview:"Same train, same car, same seats, every morning for two years. They have never spoken.",time:"8:00 AM",unread:false,starred:false,synopsis:"For two years, Hana Mori and the man she calls \"Window Seat Guy\" have occupied the same two seats on the 8:12 express. They have a system developed entirely without words. They have never spoken.\n\nThen he says, without looking up from his book: \"You're better at the window. You don't block the light.\"\n\n\"We're agreed, then,\" he says, and goes back to reading.\n\nA commute romance about two years of silence and the question of what comes after the first words.",chapters:["Chapter 1: Two Years Without Speaking","Chapter 2: The System Breaks","Chapter 3: You Don't Block the Light","Chapter 4: After the First Words","Chapter 5: The 8:12 Express, Changed"]},{id:"m4",title:"Catering the Wedding of My Almost",preview:"She got the gig before she knew who was getting married. She's already been paid.",time:"Wed",unread:false,starred:false,synopsis:"Jules Navarro's catering company has a policy: no cancellations within sixty days of an event.\n\nShe booked the Hargrove-Penn wedding eight months in advance. This was before she found out that \"Marcus Hargrove\" was Marcus, her college almost-relationship.\n\nAt the rehearsal dinner, Marcus finds her in the kitchen: \"I need to know — does she have questions about how things ended, because he has been wanting to answer them for four years.\"\n\nA wedding catering romance about the conversation two people should have had in their twenties.",chapters:["Chapter 1: The Sixty-Day Policy","Chapter 2: Marcus Hargrove","Chapter 3: She Is a Professional","Chapter 4: He Found Her in the Kitchen","Chapter 5: The Conversation Four Years Late"]}]},{id:"fantasy",label:"Fantasy & Magic",icon:"✨",novels:[{id:"f1",title:"The Archivist of Untold Things",preview:"She catalogues stories that were never written down. Some of them don't want to be found.",time:"9:20 AM",unread:true,starred:true,synopsis:"Archivist Seraphine Vaux has spent twelve years cataloguing stories that were never committed to paper, histories that were deliberately unrecorded, secrets that stopped being language and became something else.\n\nOne sealed account from the founding era has started making sounds at night.\n\nWhen a researcher arrives from an institution Seraphine doesn't recognize, the account — silent for three hundred years — opens for him on the first try.\n\nA quiet, atmospheric fantasy about knowledge, memory, and the things that resist being known.",chapters:["Chapter 1: The Space Between Written and Meant","Chapter 2: The Account That Makes Sounds at Night","Chapter 3: A Letter from an Unknown Institution","Chapter 4: Three Hundred Years, Opened First Try","Chapter 5: What the Archive Doesn't Want Filed"]},{id:"f2",title:"A Witch's Guide to Not Getting Hired",preview:"She's the most qualified candidate in the kingdom. She keeps failing her interviews on purpose.",time:"2:00 PM",unread:false,starred:false,synopsis:"Maren is the finest potion-maker of her generation. She's also aware that her predecessors were all absorbed into royal service, court politics, and obligations that got three of them killed.\n\nSo she developed a strategy: pass the technical assessments and fail the interpersonal ones.\n\nThen the Commissioner assigned to evaluate her turned out to be the one person who knows exactly what she's doing and finds it more interesting than any candidate who actually wants the job.\n\nA fantasy about competence, self-protection, and the inconvenience of finding someone trustworthy.",chapters:["Chapter 1: The Shortlist Problem","Chapter 2: Fail the Interpersonal Assessments","Chapter 3: The Commissioner Who Knows","Chapter 4: A Version Without Obligations","Chapter 5: Deciding Whether to Believe Him"]},{id:"f3",title:"The God Nobody Prays To",preview:"He's been a god for three thousand years. He has exactly one worshipper. She has requests.",time:"Thu",unread:false,starred:false,synopsis:"The God of Forgotten Crossroads has had exactly one worshipper for forty years. Now he has a new one: Edna's granddaughter Pip, who leaves notes with specific theological questions and has started writing \"I know you're there, please just say something.\"\n\nAfter three hundred years of silence, he said something back.\n\nPip turns out to have requests — not prayers, she clarified — and she would like to renegotiate the terms of the relationship.\n\nA low-stakes fantasy about a forgotten god and what it takes to feel like a person again.",chapters:["Chapter 1: Edna's Granddaughter","Chapter 2: Notes With Theological Questions","Chapter 3: He Said Something Back","Chapter 4: Not Prayers — Requests","Chapter 5: Renegotiating the Terms"]},{id:"f4",title:"The Map Makes Things True",preview:"She's a cartographer. Whatever she draws becomes real. She has not told anyone.",time:"Fri",unread:false,starred:false,synopsis:"Lyra Crestwood discovered her ability at nineteen, when she drew a shortcut through a forest that didn't exist — and found it there the next morning.\n\nShe has been very careful since then. Careful not to draw anything large. Careful not to be noticed.\n\nThe problem is the war on the northern border. The army's cartographers are making mistakes under pressure. And Lyra, looking at their maps, keeps knowing that with her drafting pen and an hour of careful work, she could change the terrain itself.\n\nA fantasy about a quiet, enormous power and the question of when keeping it secret becomes a choice you have to live with.",chapters:["Chapter 1: The Shortcut in the Forest","Chapter 2: Careful, Always Careful","Chapter 3: The War Cartographers' Mistakes","Chapter 4: One Hour, One Pen","Chapter 5: When Silence Becomes a Choice"]}]}]};
+
+// ── HELPERS ───────────────────────────────────────────────────────────
+const allNovels=NOVELS_DATA.categories.flatMap(c=>c.novels.map(n=>({...n,catId:c.id,catLabel:c.label,catIcon:c.icon})));
+const catColor={reincarnation:'#e8710a',cultivation:'#8430ce',litrpg:'#1a73e8',villainess:'#c2185b',apocalypse:'#37474f',academy:'#0f9d58',romance:'#d93025',fantasy:'#6200ea'};
+let theme='gmail',filter='all',selectedId=null,genresOpen=true;
+
+// ── THEME ─────────────────────────────────────────────────────────────
+function setTheme(t){
+  theme=t; document.body.className=t;
+  document.getElementById('logo').textContent=t==='gmail'?'Gmail':'Outlook';
+  document.querySelectorAll('.theme-btn').forEach(b=>{b.classList.toggle('active',b.textContent===( t==='gmail'?'Gmail':'Outlook'));});
+  document.getElementById('compose-btn').innerHTML=t==='gmail'
+    ?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor"/></svg> Compose'
+    :'+ New message';
+  if(t==='gmail'){document.getElementById('gmail-detail').style.display='none';document.getElementById('list-panel').style.display='flex';}
+  else{document.getElementById('outlook-detail-body').style.display='none';document.getElementById('preview-empty').style.display='flex';}
+  renderList();
+}
+
+// ── SIDEBAR ───────────────────────────────────────────────────────────
+function buildSidebar(){
+  document.getElementById('genres-list').innerHTML=NOVELS_DATA.categories.map(c=>`
+    <div class="nav-sub" id="nav-${c.id}" onclick="showCat('${c.id}',this)">${c.icon} ${c.label}<span class="nav-sub-count">${c.novels.length}</span></div>
+  `).join('');
+}
+function toggleGenres(){
+  genresOpen=!genresOpen;
+  document.getElementById('genres-list').style.display=genresOpen?'block':'none';
+  document.getElementById('genres-arrow').classList.toggle('open',genresOpen);
+}
+function showCat(f,el){
+  filter=f; selectedId=null;
+  document.querySelectorAll('.nav-item,.nav-sub').forEach(e=>e.classList.remove('active'));
+  if(el)el.classList.add('active');
+  if(theme==='gmail'){document.getElementById('gmail-detail').style.display='none';document.getElementById('list-panel').style.display='flex';}
+  else{document.getElementById('outlook-detail-body').style.display='none';document.getElementById('preview-empty').style.display='flex';}
+  renderList();
+}
+
+// ── LIST ──────────────────────────────────────────────────────────────
+function filtered(){
+  const q=document.getElementById('search').value.toLowerCase().trim();
+  let list=allNovels;
+  if(filter==='starred')list=list.filter(n=>n.starred);
+  else if(filter!=='all')list=list.filter(n=>n.catId===filter);
+  if(q)list=list.filter(n=>n.title.toLowerCase().includes(q)||n.catLabel.toLowerCase().includes(q)||n.preview.toLowerCase().includes(q));
+  return list;
+}
+function renderList(){
+  const novels=filtered();
+  document.getElementById('unread-ct').textContent=allNovels.filter(n=>n.unread).length||'';
+  if(!novels.length){document.getElementById('email-list').innerHTML='<div style="padding:40px;text-align:center;color:var(--txt2);font-size:14px;">No messages found.</div>';return;}
+  let html='';
+  if(filter==='all'){
+    NOVELS_DATA.categories.forEach(c=>{
+      const cn=novels.filter(n=>n.catId===c.id);
+      if(cn.length)html+=rows(cn);
+    });
+  }else html=rows(novels);
+  document.getElementById('email-list').innerHTML=html;
+}
+function rows(list){
+  return list.map(n=>{
+    const col=catColor[n.catId]||'#5f6368';
+    return`<div class="email-row${n.unread?' unread':''}${n.starred?' starred':''}${selectedId===n.id?' selected':''}" id="row-${n.id}" onclick="openEmail('${n.id}')">
+      <div class="unread-bar"></div>
+      <div class="email-avatar" style="background:${col}">${n.catLabel[0]}</div>
+      <div class="email-check"></div>
+      <span class="email-star" onclick="toggleStar(event,'${n.id}')">★</span>
+      <div class="email-info">
+        <div class="email-top"><span class="email-sender">${n.catLabel}</span><span class="email-time">${n.time}</span></div>
+        <div class="email-subj"><span class="subj">${n.title}</span><span class="prev"> — ${n.preview}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleStar(e,id){e.stopPropagation();allNovels.find(n=>n.id===id).starred^=1;renderList();}
+
+// ── DETAIL ────────────────────────────────────────────────────────────
+function openEmail(id){
+  const n=allNovels.find(x=>x.id===id);if(!n)return;
+  n.unread=false; selectedId=id; renderList();
+  const col=catColor[n.catId]||'#5f6368';
+  const bodyHtml=n.synopsis.split('\n').filter(Boolean).map(p=>`<p>${p}</p>`).join('');
+  const fname=n.title.replace(/[^a-zA-Z0-9 ]/g,'').replace(/ /g,'_')+'_Ch1.docx';
+  const html=`
+    <div class="detail-subject">${n.title}</div>
+    <div class="detail-meta">
+      <div class="detail-av" style="background:${col}">${n.catLabel[0]}</div>
+      <div><div class="detail-meta-name">${n.catLabel}</div><div class="detail-meta-to">to me</div></div>
+      <div class="detail-meta-time">${n.time}</div>
+    </div>
+    <div class="detail-body">
+      ${bodyHtml}
+      <div style="margin-top:24px;">
+        <div class="attach-btn" onclick="openChModal('${n.id}')">
+          <div class="attach-icon">D</div>
+          <div><div class="attach-name">${fname}</div><div class="attach-meta">Document · Click to select chapter</div></div>
+        </div>
+        <button class="read-btn" onclick="openChModal('${n.id}')">📖 Open &amp; Read</button>
+      </div>
+    </div>`;
+  if(theme==='gmail'){
+    document.getElementById('list-panel').style.display='none';
+    document.getElementById('gmail-detail-body').innerHTML=html;
+    document.getElementById('gmail-detail').style.display='flex';
+  }else{
+    document.getElementById('preview-empty').style.display='none';
+    document.getElementById('outlook-detail-body').innerHTML=html;
+    document.getElementById('outlook-detail-body').style.display='block';
+  }
+}
+function closeDetail(){
+  document.getElementById('gmail-detail').style.display='none';
+  document.getElementById('list-panel').style.display='flex';
+  selectedId=null; renderList();
+}
+
+// ── CHAPTER MODAL ─────────────────────────────────────────────────────
+let pendingId=null;
+function openChModal(id){
+  pendingId=id;
+  const n=allNovels.find(x=>x.id===id);
+  document.getElementById('modal-title').textContent=n.title;
+  document.getElementById('modal-chapters').innerHTML=n.chapters.map((ch,i)=>`
+    <div class="modal-ch" onclick="openDoc('${id}',${i})">
+      <span class="modal-ch-num">${i+1}</span>
+      <span class="modal-ch-name">${ch}</span>
+    </div>`).join('');
+  document.getElementById('ch-modal').classList.add('open');
+}
+function closeModal(){document.getElementById('ch-modal').classList.remove('open');}
+document.getElementById('ch-modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+
+// ── DOC OVERLAY ───────────────────────────────────────────────────────
+let genText='',dispChars=0,isGen=false,hasTriggered=false,mode='letter',streamTimer=null;
+let docNovel=null,docChIdx=0;
+
+function openDoc(id,chIdx){
+  closeModal();
+  docNovel=allNovels.find(n=>n.id===id);
+  docChIdx=chIdx;
+  // reset
+  genText=''; dispChars=0; isGen=false; hasTriggered=false; mode='letter'; stopStream();
+  document.getElementById('doc-title').value=docNovel.title.replace(/[^a-zA-Z0-9 ]/g,'').replace(/ /g,'_')+'_Ch'+(chIdx+1)+'.docx';
+  document.getElementById('page-novel-title').textContent=docNovel.title;
+  document.getElementById('page-ch-name').textContent=docNovel.chapters[chIdx];
+  document.getElementById('page-ch-label').textContent='CHAPTER '+(chIdx+1);
+  document.getElementById('doc-content').innerHTML='<span class="hint" id="hint">Start typing to begin reading the story...</span>';
+  document.getElementById('cur').style.display='none';
+  document.getElementById('gen-bar').style.display='none';
+  document.getElementById('status-txt').textContent='Click on the page and start typing';
+  document.getElementById('wc').textContent='0 words';
+  document.getElementById('doc-saved').textContent='All changes saved to Drive';
+  // reset mode buttons
+  ['letter','word','sentence','auto'].forEach(m=>{
+    document.getElementById('m-'+m).classList.toggle('on',m==='letter');
+  });
+  document.getElementById('doc-overlay').classList.add('open');
+  setTimeout(focusTrap,100);
+}
+function closeDoc(){
+  stopStream();
+  document.getElementById('doc-overlay').classList.remove('open');
+}
+
+// formatting
+const docContent=document.getElementById('doc-content');
+function execCmd(cmd,val){docContent.focus();document.execCommand(cmd,false,val||null);updTB();}
+function fmt(cmd){docContent.focus();document.execCommand(cmd,false,null);updTB();}
+function setFont(v){const s=window.getSelection();if(s&&s.toString())document.execCommand('fontName',false,v);else docContent.style.fontFamily=v;}
+function setSize(v){
+  const sz=Math.max(6,Math.min(96,parseInt(v)||14));
+  document.getElementById('tb-size').value=sz;
+  const s=window.getSelection();
+  if(s&&s.toString()){
+    document.execCommand('fontSize',false,'7');
+    document.querySelectorAll('font[size="7"]').forEach(el=>{el.removeAttribute('size');el.style.fontSize=sz+'px';});
+  }else docContent.style.fontSize=sz+'px';
+}
+function updTB(){
+  document.getElementById('btn-b').classList.toggle('on',document.queryCommandState('bold'));
+  document.getElementById('btn-i').classList.toggle('on',document.queryCommandState('italic'));
+  document.getElementById('btn-u').classList.toggle('on',document.queryCommandState('underline'));
+}
+docContent.addEventListener('keyup',updTB);
+docContent.addEventListener('mouseup',updTB);
+
+// modes
+function setMode(m){
+  mode=m; stopStream();
+  ['letter','word','sentence','auto'].forEach(x=>document.getElementById('m-'+x).classList.toggle('on',x===m));
+  if(m==='auto'){
+    if(genText.length>0&&dispChars<genText.length)startStream();
+    else if(!hasTriggered)triggerGen();
+  }else{
+    document.getElementById('status-txt').textContent='Type to reveal the story...';
+  }
+}
+
+// generate
+async function triggerGen(){
+  if(isGen||genText.length>0)return;
+  hasTriggered=true; isGen=true;
+  const hint=document.getElementById('hint');if(hint)hint.remove();
+  document.getElementById('cur').style.display='inline-block';
+  document.getElementById('gen-bar').style.display='flex';
+  document.getElementById('status-txt').textContent='Generating chapter content...';
+  document.getElementById('doc-saved').textContent='Saving...';
+  const catDescs={reincarnation:'reincarnation revenge romance',cultivation:'xianxia cultivation fantasy',litrpg:'LitRPG system fantasy',villainess:'villainess isekai romance',apocalypse:'post-apocalyptic survival',academy:'academy school romance',romance:'modern contemporary romance',fantasy:'fantasy adventure'};
+  const genre=catDescs[docNovel.catId]||'fantasy';
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:`Write a chapter of a ${genre} web novel.
+Novel: "${docNovel.title}"
+Chapter: "${docNovel.chapters[docChIdx]}" (Chapter ${docChIdx+1})
+Write 550-650 words of immersive web novel prose. No chapter headers or titles. Start directly in the scene. End on a hook. Plain text only, no markdown.`}]
+      })
+    });
+    const d=await r.json();
+    genText=d.content?.find(b=>b.type==='text')?.text||'Connection error. Please close and try again.';
+  }catch(e){genText='Could not connect to the content server. Please check your internet connection.';}
+  isGen=false;
+  document.getElementById('gen-bar').style.display='none';
+  document.getElementById('doc-saved').textContent='All changes saved to Drive';
+  if(mode==='auto')startStream();
+  else document.getElementById('status-txt').textContent='Type to reveal the story...';
+}
+
+function updateDisplay(){
+  const shown=genText.substring(0,dispChars);
+  docContent.textContent=shown;
+  document.getElementById('cur').style.display=dispChars<genText.length?'inline-block':'none';
+  document.getElementById('wc').textContent=shown.split(/\s+/).filter(Boolean).length+' words';
+}
+
+function chunk(){
+  const rem=genText.substring(dispChars);if(!rem)return 0;
+  if(mode==='letter')return 1;
+  if(mode==='word'){const m=rem.match(/^(\S+\s*)/);return m?m[0].length:rem.length;}
+  if(mode==='sentence'){const m=rem.match(/^(.*?[.!?]+\s*)/);return m?m[0].length:rem.length;}
+  return 0;
+}
+
+function startStream(){
+  stopStream();
+  if(!genText.length)return;
+  document.getElementById('status-txt').textContent='Auto-streaming — press any key to pause';
+  streamTimer=setInterval(()=>{
+    if(dispChars<genText.length){dispChars=Math.min(dispChars+5,genText.length);updateDisplay();}
+    else{stopStream();document.getElementById('cur').style.display='none';document.getElementById('status-txt').textContent='✓ Chapter complete — '+genText.split(/\s+/).filter(Boolean).length+' words';}
+  },30);
+}
+function stopStream(){if(streamTimer){clearInterval(streamTimer);streamTimer=null;}}
+
+const trap=document.getElementById('trap');
+function focusTrap(){trap.focus();}
+document.getElementById('doc-overlay').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON'&&e.target.tagName!=='INPUT'&&e.target.tagName!=='SELECT'&&e.target.tagName!=='LABEL')focusTrap();});
+
+trap.addEventListener('keydown',async e=>{
+  if(mode==='auto'){
+    if(streamTimer){stopStream();document.getElementById('status-txt').textContent='Paused — press any key to resume';}
+    else if(!genText.length&&!isGen)await triggerGen();
+    else if(genText.length&&dispChars<genText.length)startStream();
+    return;
+  }
+  if(!hasTriggered&&!isGen)await triggerGen();
+});
+trap.addEventListener('input',e=>{
+  trap.value='';
+  if(mode==='auto'||isGen||!genText.length)return;
+  const c=chunk();
+  if(c>0&&dispChars<genText.length){dispChars=Math.min(dispChars+c,genText.length);updateDisplay();document.getElementById('status-txt').textContent=genText.substring(0,dispChars).split(/\s+/).filter(Boolean).length+' words';}
+  else if(dispChars>=genText.length&&genText.length>0){document.getElementById('cur').style.display='none';document.getElementById('status-txt').textContent='✓ Chapter complete';}
+});
+docContent.addEventListener('focus',()=>{if(!hasTriggered)triggerGen();});
+document.getElementById('doc-title').addEventListener('input',()=>{document.getElementById('doc-saved').textContent='Saving...';setTimeout(()=>document.getElementById('doc-saved').textContent='All changes saved to Drive',600);});
+
+// ── SEARCH ────────────────────────────────────────────────────────────
+document.getElementById('search').addEventListener('input',renderList);
+
+// ── INIT ──────────────────────────────────────────────────────────────
+buildSidebar();
+renderList();
+document.getElementById('nav-all').classList.add('active');
+</script>
+</body>
+</html>
