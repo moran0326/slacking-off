@@ -109,14 +109,13 @@ body.outlook .nav-sub.active{border-left:3px solid var(--accent);padding-left:33
 .nav-sub-count{margin-left:auto;font-size:11px;color:var(--txt2);}
 
 /* MAIN */
-.main-content{flex:1;display:flex;overflow:hidden;}
-body.gmail .main-content{flex-direction:column;}
-body.outlook .main-content{flex-direction:row;}
+.main-content{flex:1;display:flex;overflow:hidden;flex-direction:row;}
 
 /* LIST PANEL */
-.list-panel{background:var(--bg-list);overflow-y:auto;display:flex;flex-direction:column;}
-body.gmail .list-panel{flex:1;margin:4px 16px 16px;border-radius:var(--r-list);}
-body.outlook .list-panel{width:340px;flex-shrink:0;border-right:1px solid var(--border);}
+.list-panel{background:var(--bg-list);overflow-y:auto;display:flex;flex-direction:column;width:340px;flex-shrink:0;border-right:1px solid var(--border);}
+body.gmail .list-panel{margin:0;border-radius:0;}
+body.gmail .list-panel-wrap{flex:1;display:flex;overflow:hidden;background:#f6f8fc;padding:4px 0 4px 0;}
+body.gmail #list-panel{margin:4px 0 12px 16px;border-radius:16px;border-right:none;box-shadow:none;}
 
 /* EMAIL ROW */
 .email-row{
@@ -156,11 +155,11 @@ body.outlook .email-row.unread .email-sender{font-weight:600;}
 .prev{color:var(--txt2);}
 
 /* GMAIL DETAIL */
-#gmail-detail{display:none;flex-direction:column;flex:1;background:#fff;overflow-y:auto;}
+#gmail-detail{display:flex;flex-direction:column;flex:1;background:#fff;overflow-y:auto;}
 
 /* OUTLOOK PREVIEW */
 #outlook-preview{flex:1;background:#fff;overflow-y:auto;display:flex;flex-direction:column;}
-body.gmail #outlook-preview{display:none;}
+body.gmail #outlook-preview{display:none!important;}
 .preview-empty{flex:1;display:flex;align-items:center;justify-content:center;
   color:var(--txt2);font-size:15px;flex-direction:column;gap:12px;}
 .preview-empty-icon{font-size:48px;opacity:.4;}
@@ -175,6 +174,8 @@ body.outlook .detail-wrap{padding:24px 32px 40px;max-width:100%;}
 }
 .detail-back:hover{background:var(--bg-hover);color:var(--accent);}
 body.outlook .detail-back{display:none;}
+body.gmail .detail-back{display:none;}
+body.gmail .detail-back{display:none;}
 .detail-subject{font-size:24px;font-weight:400;color:var(--txt);margin-bottom:16px;line-height:1.3;}
 body.outlook .detail-subject{font-size:20px;font-weight:600;margin-bottom:12px;}
 .detail-meta{display:flex;align-items:center;gap:12px;padding:12px 0;
@@ -294,23 +295,28 @@ body.outlook .modal-box{border-radius:2px;}
 @keyframes dp{0%,80%,100%{opacity:.3;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
 
 /* DOC PAGE */
-.doc-scroll{flex:1;overflow-y:auto;display:flex;justify-content:center;padding:48px 16px;}
-.doc-page{
-  background:#fff;width:816px;min-height:1056px;padding:96px;
+.doc-scroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:40px 16px;gap:20px;}
+#doc-page-1{
+  background:#fff;width:816px;min-height:1056px;
+  padding:72px 96px;
   box-shadow:0 1px 4px rgba(0,0,0,.2),0 4px 16px rgba(0,0,0,.06);
-  position:relative;cursor:text;
+  position:relative;flex-shrink:0;box-sizing:border-box;
+}
+.doc-extra-page{
+  background:#fff;width:816px;min-height:1056px;
+  padding:72px 96px;
+  box-shadow:0 1px 4px rgba(0,0,0,.2),0 4px 16px rgba(0,0,0,.06);
+  flex-shrink:0;position:relative;box-sizing:border-box;
+}
+.doc-extra-text{ display:block; }
+.doc-page-num{
+  text-align:center;font-size:11px;color:#9aa0a6;
+  position:absolute;bottom:24px;left:0;width:100%;
 }
 .page-ch-label{font-size:11px;color:#9aa0a6;letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;}
 .page-novel-title{font-size:22px;font-weight:700;color:#202124;margin-bottom:8px;font-family:'Georgia',serif;}
-.page-ch-name{font-size:14px;color:#5f6368;margin-bottom:40px;padding-bottom:16px;border-bottom:1px solid #e8eaed;}
-#doc-content{
-  font-size:14px;line-height:2.1;color:#202124;white-space:pre-wrap;
-  outline:none;min-height:400px;font-family:'Georgia',serif;
-}
-.hint{color:#9aa0a6;font-style:italic;font-family:'Georgia',serif;font-size:14px;pointer-events:none;}
-.cur{display:inline-block;width:2px;height:1.1em;background:#202124;
-  animation:blink 1s step-end infinite;vertical-align:text-bottom;margin-left:1px;}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.page-ch-name{font-size:14px;color:#5f6368;margin-bottom:32px;padding-bottom:14px;border-bottom:1px solid #e8eaed;}
+[data-placeholder]:empty:before{content:attr(data-placeholder);color:#9aa0a6;font-style:italic;pointer-events:none;}
 .doc-status{background:#fff;border-top:1px solid #e0e0e0;padding:4px 20px;
   font-size:11px;color:#80868b;display:flex;align-items:center;gap:16px;flex-shrink:0;}
 .status-r{margin-left:auto;}
@@ -342,17 +348,17 @@ body.outlook .modal-box{border-radius:2px;}
     Compose
   </button>
   <div class="nav-item active" id="nav-all" onclick="showCat('all',this)">
-    <span>📥</span> Inbox <span class="nav-count" id="unread-ct">6</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4h16v12H4z"/><path d="M4 16l4-4h8l4 4"/></svg> Inbox <span class="nav-count" id="unread-ct">6</span>
   </div>
   <div class="nav-item" onclick="showCat('starred',this)">
-    <span>⭐</span> Starred
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg> Starred
   </div>
-  <div class="nav-item"><span>🕐</span> Snoozed</div>
-  <div class="nav-item"><span>📤</span> Sent</div>
-  <div class="nav-item"><span>📄</span> Drafts <span class="nav-count">2</span></div>
+  <div class="nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><polyline points="12,6 12,12 16,14"/></svg> Snoozed</div>
+  <div class="nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22,2 15,22 11,13 2,9"/></svg> Sent</div>
+  <div class="nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Drafts <span class="nav-count">2</span></div>
   <div class="nav-sep"></div>
   <div class="nav-section" onclick="toggleGenres()">
-    <span>📚</span> Categories
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg> Categories
     <span class="nav-arrow open" id="genres-arrow">▶</span>
   </div>
   <div id="genres-list"></div>
@@ -363,12 +369,15 @@ body.outlook .modal-box{border-radius:2px;}
   <div class="list-panel" id="list-panel">
     <div id="email-list"></div>
   </div>
-  <div id="gmail-detail">
-    <div class="detail-wrap">
-      <button class="detail-back" onclick="closeDetail()">← Back to Inbox</button>
-      <div id="gmail-detail-body"></div>
+  <!-- Gmail right panel: always visible, shows empty or detail -->
+  <div id="gmail-detail" style="flex:1;display:flex;flex-direction:column;background:#fff;overflow-y:auto;">
+    <div class="preview-empty" id="gmail-empty">
+      <span class="preview-empty-icon">✉️</span>
+      No conversation selected
     </div>
+    <div class="detail-wrap" id="gmail-detail-body" style="display:none;overflow-y:auto;"></div>
   </div>
+  <!-- Outlook right panel -->
   <div id="outlook-preview">
     <div class="preview-empty" id="preview-empty">
       <span class="preview-empty-icon">✉️</span>
@@ -381,13 +390,23 @@ body.outlook .modal-box{border-radius:2px;}
 </div><!-- body-layout -->
 </div><!-- app -->
 
-<!-- CHAPTER MODAL -->
-<div class="modal-ov" id="ch-modal">
-  <div class="modal-box">
-    <div class="modal-title" id="modal-title"></div>
-    <div class="modal-sub">Select a chapter to begin reading</div>
-    <div id="modal-chapters"></div>
-    <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+<!-- CHAPTER SELECT OVERLAY (doc-style) -->
+<div id="ch-select-overlay" style="position:fixed;inset:0;background:#f8f9fa;z-index:150;display:none;flex-direction:column;">
+  <div style="background:#fff;border-bottom:1px solid #e0e0e0;padding:12px 24px;display:flex;align-items:center;gap:12px;">
+    <button onclick="closeChSelect()" style="background:none;border:none;cursor:pointer;color:#5f6368;font-size:13px;padding:6px 10px;border-radius:4px;font-family:inherit;">← Back</button>
+    <svg width="28" height="28" viewBox="0 0 28 28"><rect width="28" height="28" rx="4" fill="#4285f4"/><rect x="6" y="7" width="16" height="2" rx="1" fill="white"/><rect x="6" y="12" width="16" height="2" rx="1" fill="white"/><rect x="6" y="17" width="10" height="2" rx="1" fill="white"/></svg>
+    <div>
+      <div id="ch-select-title" style="font-size:17px;font-weight:500;color:#202124;"></div>
+      <div style="font-size:11px;color:#80868b;margin-top:1px;">All changes saved to Drive</div>
+    </div>
+  </div>
+  <div style="flex:1;overflow-y:auto;display:flex;justify-content:center;padding:48px 16px;">
+    <div style="background:#fff;width:700px;min-height:500px;padding:64px 80px;box-shadow:0 1px 4px rgba(0,0,0,.2),0 4px 16px rgba(0,0,0,.06);">
+      <div style="font-size:11px;color:#9aa0a6;letter-spacing:3px;text-transform:uppercase;margin-bottom:12px;">SELECT CHAPTER</div>
+      <div id="ch-select-novel-title" style="font-size:26px;font-weight:700;color:#202124;margin-bottom:6px;font-family:Georgia,serif;"></div>
+      <div id="ch-select-byline" style="font-size:13px;color:#5f6368;font-style:italic;margin-bottom:40px;font-family:Georgia,serif;"></div>
+      <div id="ch-select-list" style="display:flex;flex-direction:column;gap:2px;"></div>
+    </div>
   </div>
 </div>
 
@@ -404,6 +423,12 @@ body.outlook .modal-box{border-radius:2px;}
     <div class="doc-title-wrap">
       <input class="doc-title-inp" id="doc-title" value="Document.docx"/>
       <div class="doc-saved" id="doc-saved">All changes saved to Drive</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-left:16px;flex-shrink:0;">
+      <span style="font-size:11px;color:#80868b;min-width:28px;text-align:right;" id="progress-label">0%</span>
+      <div style="width:120px;height:6px;background:#e8eaed;border-radius:3px;overflow:hidden;">
+        <div id="progress-bar" style="height:100%;width:0%;background:#1a73e8;border-radius:3px;transition:width .2s ease;"></div>
+      </div>
     </div>
   </div>
   <div class="doc-menubar">
@@ -459,22 +484,22 @@ body.outlook .modal-box{border-radius:2px;}
     <div class="dots"><span></span><span></span><span></span></div>
     Generating chapter content...
   </div>
-  <div class="doc-scroll" onclick="focusTrap()">
-    <div class="doc-page">
+  <div class="doc-scroll" id="doc-scroll">
+    <div id="doc-page-1">
       <div class="page-ch-label" id="page-ch-label">CHAPTER 1</div>
       <div class="page-novel-title" id="page-novel-title"></div>
       <div class="page-ch-name" id="page-ch-name"></div>
-      <div id="doc-content" contenteditable="true" spellcheck="false">
-        <span class="hint" id="hint">Start typing to begin reading the story...</span>
-      </div>
-      <span class="cur" id="cur" style="display:none;"></span>
+      <div id="doc-page-1-text"
+           contenteditable="true"
+           spellcheck="false"
+           style="font-size:14px;line-height:2;color:#202124;white-space:pre-wrap;font-family:'Georgia',serif;outline:none;min-height:60px;cursor:text;"
+           data-placeholder="Start typing to reveal the story..."></div>
     </div>
   </div>
   <div class="doc-status">
     <span id="status-txt">Click on the page and start typing</span>
     <span class="status-r" id="wc">0 words</span>
   </div>
-  <input id="trap" style="position:fixed;opacity:0;width:1px;height:1px;top:0;left:0;" autocomplete="off" spellcheck="false"/>
 </div>
 
 <script>
@@ -483,6 +508,9 @@ const NOVELS_DATA={categories:[{id:"reincarnation",label:"Reincarnation & Reveng
 
 // ── HELPERS ───────────────────────────────────────────────────────────
 const allNovels=NOVELS_DATA.categories.flatMap(c=>c.novels.map(n=>({...n,catId:c.id,catLabel:c.label,catIcon:c.icon})));
+for(let i=allNovels.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[allNovels[i],allNovels[j]]=[allNovels[j],allNovels[i]];}
+// shuffle all novels for natural inbox look
+for(let i=allNovels.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[allNovels[i],allNovels[j]]=[allNovels[j],allNovels[i]];}
 const catColor={reincarnation:'#e8710a',cultivation:'#8430ce',litrpg:'#1a73e8',villainess:'#c2185b',apocalypse:'#37474f',academy:'#0f9d58',romance:'#d93025',fantasy:'#6200ea'};
 let theme='gmail',filter='all',selectedId=null,genresOpen=true;
 
@@ -494,8 +522,13 @@ function setTheme(t){
   document.getElementById('compose-btn').innerHTML=t==='gmail'
     ?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor"/></svg> Compose'
     :'+ New message';
-  if(t==='gmail'){document.getElementById('gmail-detail').style.display='none';document.getElementById('list-panel').style.display='flex';}
-  else{document.getElementById('outlook-detail-body').style.display='none';document.getElementById('preview-empty').style.display='flex';}
+  if(t==='gmail'){
+    document.getElementById('gmail-empty').style.display='flex';
+    document.getElementById('gmail-detail-body').style.display='none';
+  } else {
+    document.getElementById('outlook-detail-body').style.display='none';
+    document.getElementById('preview-empty').style.display='flex';
+  }
   renderList();
 }
 
@@ -514,8 +547,13 @@ function showCat(f,el){
   filter=f; selectedId=null;
   document.querySelectorAll('.nav-item,.nav-sub').forEach(e=>e.classList.remove('active'));
   if(el)el.classList.add('active');
-  if(theme==='gmail'){document.getElementById('gmail-detail').style.display='none';document.getElementById('list-panel').style.display='flex';}
-  else{document.getElementById('outlook-detail-body').style.display='none';document.getElementById('preview-empty').style.display='flex';}
+  if(theme==='gmail'){
+    document.getElementById('gmail-empty').style.display='flex';
+    document.getElementById('gmail-detail-body').style.display='none';
+  } else {
+    document.getElementById('outlook-detail-body').style.display='none';
+    document.getElementById('preview-empty').style.display='flex';
+  }
   renderList();
 }
 
@@ -533,12 +571,7 @@ function renderList(){
   document.getElementById('unread-ct').textContent=allNovels.filter(n=>n.unread).length||'';
   if(!novels.length){document.getElementById('email-list').innerHTML='<div style="padding:40px;text-align:center;color:var(--txt2);font-size:14px;">No messages found.</div>';return;}
   let html='';
-  if(filter==='all'){
-    NOVELS_DATA.categories.forEach(c=>{
-      const cn=novels.filter(n=>n.catId===c.id);
-      if(cn.length)html+=rows(cn);
-    });
-  }else html=rows(novels);
+  html=rows(novels);
   document.getElementById('email-list').innerHTML=html;
 }
 function rows(list){
@@ -559,13 +592,11 @@ function rows(list){
 function toggleStar(e,id){e.stopPropagation();allNovels.find(n=>n.id===id).starred^=1;renderList();}
 
 // ── DETAIL ────────────────────────────────────────────────────────────
-function openEmail(id){
-  const n=allNovels.find(x=>x.id===id);if(!n)return;
-  n.unread=false; selectedId=id; renderList();
+function buildDetailHtml(n){
   const col=catColor[n.catId]||'#5f6368';
   const bodyHtml=n.synopsis.split('\n').filter(Boolean).map(p=>`<p>${p}</p>`).join('');
   const fname=n.title.replace(/[^a-zA-Z0-9 ]/g,'').replace(/ /g,'_')+'_Ch1.docx';
-  const html=`
+  return `
     <div class="detail-subject">${n.title}</div>
     <div class="detail-meta">
       <div class="detail-av" style="background:${col}">${n.catLabel[0]}</div>
@@ -582,10 +613,15 @@ function openEmail(id){
         <button class="read-btn" onclick="openChModal('${n.id}')">📖 Open &amp; Read</button>
       </div>
     </div>`;
+}
+function openEmail(id){
+  const n=allNovels.find(x=>x.id===id);if(!n)return;
+  n.unread=false; selectedId=id; renderList();
+  const html=buildDetailHtml(n);
   if(theme==='gmail'){
-    document.getElementById('list-panel').style.display='none';
+    document.getElementById('gmail-empty').style.display='none';
     document.getElementById('gmail-detail-body').innerHTML=html;
-    document.getElementById('gmail-detail').style.display='flex';
+    document.getElementById('gmail-detail-body').style.display='block';
   }else{
     document.getElementById('preview-empty').style.display='none';
     document.getElementById('outlook-detail-body').innerHTML=html;
@@ -593,64 +629,274 @@ function openEmail(id){
   }
 }
 function closeDetail(){
-  document.getElementById('gmail-detail').style.display='none';
-  document.getElementById('list-panel').style.display='flex';
+  // Gmail: show empty state
+  document.getElementById('gmail-empty').style.display='flex';
+  document.getElementById('gmail-detail-body').style.display='none';
   selectedId=null; renderList();
 }
 
-// ── CHAPTER MODAL ─────────────────────────────────────────────────────
+// ── CHAPTER SELECT ────────────────────────────────────────────────────
 let pendingId=null;
 function openChModal(id){
   pendingId=id;
   const n=allNovels.find(x=>x.id===id);
-  document.getElementById('modal-title').textContent=n.title;
-  document.getElementById('modal-chapters').innerHTML=n.chapters.map((ch,i)=>`
-    <div class="modal-ch" onclick="openDoc('${id}',${i})">
-      <span class="modal-ch-num">${i+1}</span>
-      <span class="modal-ch-name">${ch}</span>
+  document.getElementById('ch-select-title').textContent=n.title.replace(/[^a-zA-Z0-9 ]/g,'').replace(/ /g,'_')+'_chapters.docx';
+  document.getElementById('ch-select-novel-title').textContent=n.title;
+  document.getElementById('ch-select-byline').textContent='by '+n.catLabel;
+  document.getElementById('ch-select-list').innerHTML=n.chapters.map((ch,i)=>`
+    <div onclick="openDoc('${id}',${i})" style="display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:8px;cursor:pointer;border:1px solid #e8eaed;margin-bottom:8px;transition:background .1s,box-shadow .1s;" onmouseover="this.style.background='#f8f9fa';this.style.boxShadow='0 1px 4px rgba(0,0,0,.1)'" onmouseout="this.style.background='#fff';this.style.boxShadow='none'" style="background:#fff;">
+      <div style="width:28px;height:28px;border-radius:50%;background:#e8f0fe;color:#1a73e8;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;">${i+1}</div>
+      <div style="font-size:14px;color:#202124;">${ch}</div>
+      <div style="margin-left:auto;color:#bbb;font-size:16px;">›</div>
     </div>`).join('');
-  document.getElementById('ch-modal').classList.add('open');
+  document.getElementById('ch-select-overlay').style.display='flex';
 }
-function closeModal(){document.getElementById('ch-modal').classList.remove('open');}
-document.getElementById('ch-modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+function closeChSelect(){document.getElementById('ch-select-overlay').style.display='none';}
+function closeModal(){closeChSelect();}
 
-// ── DOC OVERLAY ───────────────────────────────────────────────────────
-let genText='',dispChars=0,isGen=false,hasTriggered=false,mode='letter',streamTimer=null;
-let docNovel=null,docChIdx=0;
+// ── DOC OVERLAY ──────────────────────────────────────────────────────
+let genText='', dispChars=0, mode='letter', streamTimer=null;
+let docNovel=null, docChIdx=0, hasTriggered=false;
 
-function openDoc(id,chIdx){
-  closeModal();
-  docNovel=allNovels.find(n=>n.id===id);
-  docChIdx=chIdx;
-  // reset
-  genText=''; dispChars=0; isGen=false; hasTriggered=false; mode='letter'; stopStream();
-  document.getElementById('doc-title').value=docNovel.title.replace(/[^a-zA-Z0-9 ]/g,'').replace(/ /g,'_')+'_Ch'+(chIdx+1)+'.docx';
-  document.getElementById('page-novel-title').textContent=docNovel.title;
-  document.getElementById('page-ch-name').textContent=docNovel.chapters[chIdx];
-  document.getElementById('page-ch-label').textContent='CHAPTER '+(chIdx+1);
-  document.getElementById('doc-content').innerHTML='<span class="hint" id="hint">Start typing to begin reading the story...</span>';
-  document.getElementById('cur').style.display='none';
-  document.getElementById('gen-bar').style.display='none';
-  document.getElementById('status-txt').textContent='Click on the page and start typing';
-  document.getElementById('wc').textContent='0 words';
-  document.getElementById('doc-saved').textContent='All changes saved to Drive';
-  // reset mode buttons
+// ── OPEN / CLOSE ──────────────────────────────────────────────────────
+function openDoc(id, chIdx){
+  closeChSelect();
+  docNovel = allNovels.find(n=>n.id===id);
+  docChIdx = chIdx;
+  genText=''; dispChars=0; hasTriggered=false; mode='letter'; stopStream();
+
+  document.getElementById('doc-title').value =
+    docNovel.title.replace(/[^a-zA-Z0-9 ]/g,'').replace(/ /g,'_')+'_Ch'+(chIdx+1)+'.docx';
+  document.getElementById('page-novel-title').textContent = docNovel.title;
+  document.getElementById('page-ch-name').textContent = docNovel.chapters[chIdx];
+  document.getElementById('page-ch-label').textContent = 'CHAPTER '+(chIdx+1);
+
+  // Remove any extra pages from previous session
+  document.querySelectorAll('.doc-extra-page').forEach(p=>p.remove());
+
+  // Reset first page text area
+  const p1 = document.getElementById('doc-page-1-text');
+  p1.textContent = '';
+
+  document.getElementById('status-txt').textContent = 'Click on the page and start typing';
+  document.getElementById('wc').textContent = '0 words';
+  document.getElementById('doc-saved').textContent = 'All changes saved to Drive';
+  updateProgress();
+
   ['letter','word','sentence','auto'].forEach(m=>{
-    document.getElementById('m-'+m).classList.toggle('on',m==='letter');
+    document.getElementById('m-'+m).classList.toggle('on', m==='letter');
   });
+
   document.getElementById('doc-overlay').classList.add('open');
-  setTimeout(focusTrap,100);
+  // Focus the editable area
+  setTimeout(()=>{ p1.focus(); placeCaretAtEnd(p1); }, 120);
 }
+
 function closeDoc(){
   stopStream();
   document.getElementById('doc-overlay').classList.remove('open');
 }
 
-// formatting
-const docContent=document.getElementById('doc-content');
-function execCmd(cmd,val){docContent.focus();document.execCommand(cmd,false,val||null);updTB();}
-function fmt(cmd){docContent.focus();document.execCommand(cmd,false,null);updTB();}
-function setFont(v){const s=window.getSelection();if(s&&s.toString())document.execCommand('fontName',false,v);else docContent.style.fontFamily=v;}
+// ── CARET HELPER ──────────────────────────────────────────────────────
+function placeCaretAtEnd(el){
+  el.focus();
+  const range = document.createRange();
+  const sel = window.getSelection();
+  range.selectNodeContents(el);
+  range.collapse(false);
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
+// ── NOVEL TEXT REVEAL ─────────────────────────────────────────────────
+function triggerGen(){
+  if(hasTriggered || genText.length > 0) return;
+  hasTriggered = true;
+  genText = CH1[docNovel.id] || 'Chapter content coming soon.';
+  dispChars = 0;
+  document.getElementById('status-txt').textContent = 'Type to reveal the story...';
+  updateProgress();
+}
+
+// ── PAGINATION ────────────────────────────────────────────────────────
+const PAGE1_CHARS = 1200;
+const PAGEN_CHARS = 1700;
+
+// Returns the currently active editable div (last page)
+function getActivePage(){
+  const extras = document.querySelectorAll('.doc-extra-page');
+  if(extras.length > 0) return extras[extras.length-1];
+  return document.getElementById('doc-page-1-text');
+}
+
+function renderPages(){
+  const shown = genText.substring(0, dispChars);
+  const scroll = document.getElementById('doc-scroll');
+  const p1text = document.getElementById('doc-page-1-text');
+
+  // Split into chunks
+  const chunks = [];
+  if(shown.length > 0){
+    chunks.push(shown.substring(0, PAGE1_CHARS));
+    let offset = PAGE1_CHARS;
+    while(offset < shown.length){
+      chunks.push(shown.substring(offset, offset + PAGEN_CHARS));
+      offset += PAGEN_CHARS;
+    }
+  }
+
+  // How many extra pages do we currently have?
+  const existingExtras = document.querySelectorAll('.doc-extra-page');
+  const neededExtras = Math.max(0, chunks.length - 1);
+
+  // Update first page content
+  const p1content = chunks[0] || '';
+  if(p1text.textContent !== p1content) p1text.textContent = p1content;
+
+  // Remove surplus extra pages
+  for(let i = existingExtras.length - 1; i >= neededExtras; i--){
+    existingExtras[i].remove();
+  }
+
+  // Add missing extra pages / update existing ones
+  for(let i = 1; i < chunks.length; i++){
+    let pg = document.querySelectorAll('.doc-extra-page')[i-1];
+    if(!pg){
+      // Create new page wrapper (styled like doc-page-1 but no header)
+      pg = document.createElement('div');
+      pg.className = 'doc-extra-page';
+      const textDiv = document.createElement('div');
+      textDiv.className = 'doc-extra-text';
+      textDiv.setAttribute('contenteditable','false'); // locked until reveal done
+      textDiv.setAttribute('spellcheck','false');
+      textDiv.style.cssText = 'font-size:14px;line-height:2;color:#202124;white-space:pre-wrap;font-family:Georgia,serif;outline:none;';
+      const pnum = document.createElement('div');
+      pnum.className = 'doc-page-num';
+      pnum.textContent = i + 1;
+      pg.appendChild(textDiv);
+      pg.appendChild(pnum);
+      scroll.appendChild(pg);
+    }
+    const textDiv = pg.querySelector('.doc-extra-text');
+    if(textDiv.textContent !== chunks[i]) textDiv.textContent = chunks[i];
+    // Make last page editable once all text revealed
+    if(i === chunks.length - 1 && dispChars >= genText.length){
+      textDiv.setAttribute('contenteditable','true');
+    }
+  }
+
+  // Word count
+  const wc = shown.split(/\s+/).filter(Boolean).length;
+  document.getElementById('wc').textContent = wc + ' words';
+  updateProgress();
+
+  // Scroll the last bit of new text into view
+  const activePage = getActivePage();
+  activePage.scrollIntoView({block:'end', behavior:'smooth'});
+}
+
+// ── KEYSTROKE REVEAL ──────────────────────────────────────────────────
+function setupDocKeyHandler(){
+  // Listen on document so it works regardless of which page is "focused"
+  document.addEventListener('keydown', function(e){
+    // Only intercept when doc overlay is open
+    if(!document.getElementById('doc-overlay').classList.contains('open')) return;
+    // Don't intercept toolbar/input interactions
+    const tag = e.target.tagName;
+    if(tag==='INPUT'||tag==='SELECT'||tag==='BUTTON') return;
+    // Allow Ctrl/Cmd combos (copy, select all, undo etc.)
+    if(e.ctrlKey || e.metaKey) return;
+    // Allow arrow keys and selection keys
+    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End',
+        'Tab','Escape','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12'].includes(e.key)) return;
+
+    if(!hasTriggered) triggerGen();
+
+    // If auto mode, space/enter pauses
+    if(mode === 'auto'){
+      if(streamTimer){ stopStream(); document.getElementById('status-txt').textContent='Paused — press any key to resume'; }
+      else if(dispChars < genText.length){ startStream(); }
+      return;
+    }
+
+    if(dispChars >= genText.length){
+      // All revealed — let the active contenteditable handle free typing naturally
+      return;
+    }
+
+    // Still revealing — intercept, reveal next chunk, prevent actual typing
+    e.preventDefault();
+    const advance = getChunkSize();
+    dispChars = Math.min(dispChars + advance, genText.length);
+    renderPages();
+
+    // Keep focus on first page (it's the only editable one during reveal)
+    const p1 = document.getElementById('doc-page-1-text');
+    placeCaretAtEnd(p1);
+
+    document.getElementById('status-txt').textContent =
+      genText.substring(0,dispChars).split(/\s+/).filter(Boolean).length + ' words';
+
+    // If just finished, make first page fully editable too
+    if(dispChars >= genText.length){
+      document.getElementById('status-txt').textContent = '✓ Chapter complete — now freely editable';
+    }
+  });
+}
+
+function getChunkSize(){
+  const rem = genText.substring(dispChars);
+  if(!rem) return 0;
+  if(mode==='letter') return 1;
+  if(mode==='word'){ const m=rem.match(/^(\S+\s*)/); return m?m[0].length:rem.length; }
+  if(mode==='sentence'){ const m=rem.match(/^(.*?[.!?]+\s*)/); return m?m[0].length:rem.length; }
+  return 1;
+}
+
+// ── STREAMING ─────────────────────────────────────────────────────────
+function startStream(){
+  stopStream();
+  if(!genText.length) return;
+  if(!hasTriggered) triggerGen();
+  document.getElementById('status-txt').textContent = 'Auto-streaming — press any key to pause';
+  streamTimer = setInterval(()=>{
+    if(dispChars < genText.length){
+      dispChars = Math.min(dispChars + 5, genText.length);
+      renderPages();
+    } else {
+      stopStream();
+      // Make first page editable now that reveal is done
+      const p1 = document.getElementById('doc-page-1-text');
+      p1.focus();
+      placeCaretAtEnd(p1);
+      document.getElementById('status-txt').textContent =
+        '✓ Chapter complete — '+genText.split(/\s+/).filter(Boolean).length+' words';
+    }
+  }, 35);
+}
+function stopStream(){ if(streamTimer){ clearInterval(streamTimer); streamTimer=null; } }
+
+// ── MODES ─────────────────────────────────────────────────────────────
+function setMode(m){
+  mode=m; stopStream();
+  ['letter','word','sentence','auto'].forEach(x=>
+    document.getElementById('m-'+x).classList.toggle('on', x===m));
+  if(m==='auto'){
+    if(genText.length>0 && dispChars<genText.length) startStream();
+    else if(!hasTriggered){ triggerGen(); startStream(); }
+  } else {
+    document.getElementById('status-txt').textContent = 'Type to reveal the story...';
+  }
+}
+
+// ── FORMATTING ────────────────────────────────────────────────────────
+function execCmd(cmd,val){ document.execCommand(cmd,false,val||null); updTB(); }
+function fmt(cmd){ document.execCommand(cmd,false,null); updTB(); }
+function setFont(v){
+  const s=window.getSelection();
+  if(s&&s.toString()) document.execCommand('fontName',false,v);
+  else document.querySelectorAll('#doc-page-1-text,.doc-extra-page>div').forEach(el=>el.style.fontFamily=v);
+}
 function setSize(v){
   const sz=Math.max(6,Math.min(96,parseInt(v)||14));
   document.getElementById('tb-size').value=sz;
@@ -658,113 +904,833 @@ function setSize(v){
   if(s&&s.toString()){
     document.execCommand('fontSize',false,'7');
     document.querySelectorAll('font[size="7"]').forEach(el=>{el.removeAttribute('size');el.style.fontSize=sz+'px';});
-  }else docContent.style.fontSize=sz+'px';
+  } else {
+    document.querySelectorAll('#doc-page-1-text,.doc-extra-page>div').forEach(el=>el.style.fontSize=sz+'px');
+  }
 }
 function updTB(){
   document.getElementById('btn-b').classList.toggle('on',document.queryCommandState('bold'));
   document.getElementById('btn-i').classList.toggle('on',document.queryCommandState('italic'));
   document.getElementById('btn-u').classList.toggle('on',document.queryCommandState('underline'));
 }
-docContent.addEventListener('keyup',updTB);
-docContent.addEventListener('mouseup',updTB);
+document.addEventListener('keyup',updTB);
+document.addEventListener('mouseup',updTB);
 
-// modes
-function setMode(m){
-  mode=m; stopStream();
-  ['letter','word','sentence','auto'].forEach(x=>document.getElementById('m-'+x).classList.toggle('on',x===m));
-  if(m==='auto'){
-    if(genText.length>0&&dispChars<genText.length)startStream();
-    else if(!hasTriggered)triggerGen();
-  }else{
-    document.getElementById('status-txt').textContent='Type to reveal the story...';
-  }
+// ── PROGRESS ──────────────────────────────────────────────────────────
+function updateProgress(){
+  if(!genText.length){ document.getElementById('progress-bar').style.width='0%'; document.getElementById('progress-label').textContent='0%'; return; }
+  const pct=Math.round((dispChars/genText.length)*100);
+  document.getElementById('progress-bar').style.width=pct+'%';
+  document.getElementById('progress-label').textContent=pct+'%';
 }
 
-// generate
-async function triggerGen(){
-  if(isGen||genText.length>0)return;
-  hasTriggered=true; isGen=true;
-  const hint=document.getElementById('hint');if(hint)hint.remove();
-  document.getElementById('cur').style.display='inline-block';
-  document.getElementById('gen-bar').style.display='flex';
-  document.getElementById('status-txt').textContent='Generating chapter content...';
+// ── DOC TITLE ─────────────────────────────────────────────────────────
+document.getElementById('doc-title').addEventListener('input',()=>{
   document.getElementById('doc-saved').textContent='Saving...';
-  const catDescs={reincarnation:'reincarnation revenge romance',cultivation:'xianxia cultivation fantasy',litrpg:'LitRPG system fantasy',villainess:'villainess isekai romance',apocalypse:'post-apocalyptic survival',academy:'academy school romance',romance:'modern contemporary romance',fantasy:'fantasy adventure'};
-  const genre=catDescs[docNovel.catId]||'fantasy';
-  try{
-    const r=await fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        model:'claude-sonnet-4-20250514',
-        max_tokens:1000,
-        messages:[{role:'user',content:`Write a chapter of a ${genre} web novel.
-Novel: "${docNovel.title}"
-Chapter: "${docNovel.chapters[docChIdx]}" (Chapter ${docChIdx+1})
-Write 550-650 words of immersive web novel prose. No chapter headers or titles. Start directly in the scene. End on a hook. Plain text only, no markdown.`}]
-      })
-    });
-    const d=await r.json();
-    genText=d.content?.find(b=>b.type==='text')?.text||'Connection error. Please close and try again.';
-  }catch(e){genText='Could not connect to the content server. Please check your internet connection.';}
-  isGen=false;
-  document.getElementById('gen-bar').style.display='none';
-  document.getElementById('doc-saved').textContent='All changes saved to Drive';
-  if(mode==='auto')startStream();
-  else document.getElementById('status-txt').textContent='Type to reveal the story...';
-}
-
-function updateDisplay(){
-  const shown=genText.substring(0,dispChars);
-  docContent.textContent=shown;
-  document.getElementById('cur').style.display=dispChars<genText.length?'inline-block':'none';
-  document.getElementById('wc').textContent=shown.split(/\s+/).filter(Boolean).length+' words';
-}
-
-function chunk(){
-  const rem=genText.substring(dispChars);if(!rem)return 0;
-  if(mode==='letter')return 1;
-  if(mode==='word'){const m=rem.match(/^(\S+\s*)/);return m?m[0].length:rem.length;}
-  if(mode==='sentence'){const m=rem.match(/^(.*?[.!?]+\s*)/);return m?m[0].length:rem.length;}
-  return 0;
-}
-
-function startStream(){
-  stopStream();
-  if(!genText.length)return;
-  document.getElementById('status-txt').textContent='Auto-streaming — press any key to pause';
-  streamTimer=setInterval(()=>{
-    if(dispChars<genText.length){dispChars=Math.min(dispChars+5,genText.length);updateDisplay();}
-    else{stopStream();document.getElementById('cur').style.display='none';document.getElementById('status-txt').textContent='✓ Chapter complete — '+genText.split(/\s+/).filter(Boolean).length+' words';}
-  },30);
-}
-function stopStream(){if(streamTimer){clearInterval(streamTimer);streamTimer=null;}}
-
-const trap=document.getElementById('trap');
-function focusTrap(){trap.focus();}
-document.getElementById('doc-overlay').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON'&&e.target.tagName!=='INPUT'&&e.target.tagName!=='SELECT'&&e.target.tagName!=='LABEL')focusTrap();});
-
-trap.addEventListener('keydown',async e=>{
-  if(mode==='auto'){
-    if(streamTimer){stopStream();document.getElementById('status-txt').textContent='Paused — press any key to resume';}
-    else if(!genText.length&&!isGen)await triggerGen();
-    else if(genText.length&&dispChars<genText.length)startStream();
-    return;
-  }
-  if(!hasTriggered&&!isGen)await triggerGen();
+  setTimeout(()=>document.getElementById('doc-saved').textContent='All changes saved to Drive',600);
 });
-trap.addEventListener('input',e=>{
-  trap.value='';
-  if(mode==='auto'||isGen||!genText.length)return;
-  const c=chunk();
-  if(c>0&&dispChars<genText.length){dispChars=Math.min(dispChars+c,genText.length);updateDisplay();document.getElementById('status-txt').textContent=genText.substring(0,dispChars).split(/\s+/).filter(Boolean).length+' words';}
-  else if(dispChars>=genText.length&&genText.length>0){document.getElementById('cur').style.display='none';document.getElementById('status-txt').textContent='✓ Chapter complete';}
-});
-docContent.addEventListener('focus',()=>{if(!hasTriggered)triggerGen();});
-document.getElementById('doc-title').addEventListener('input',()=>{document.getElementById('doc-saved').textContent='Saving...';setTimeout(()=>document.getElementById('doc-saved').textContent='All changes saved to Drive',600);});
+
+// Init doc key handler after DOM ready
+setupDocKeyHandler();
 
 // ── SEARCH ────────────────────────────────────────────────────────────
 document.getElementById('search').addEventListener('input',renderList);
+
+// ── CHAPTER 1 CONTENT LIBRARY ─────────────────────────────────────────
+const CH1={
+"r1":`The morning light came in wrong.
+
+Elara Vale noticed it before she noticed anything else — the angle of the sun through the gauze curtains, the particular quality of silence in the room, the faint smell of orange blossom from the garden three floors below. She had not smelled orange blossom in eight years. The estate had replanted with roses after the fire.
+
+There had not been a fire yet.
+
+She sat up slowly, as if moving too fast might break something. Her hands were twenty-three years old. The ring she had worn for eight years — the one she'd eventually stopped looking at — was absent from her finger. Of course it was. She hadn't put it on yet. The ceremony was in four hours.
+
+The realization settled over her the way cold water does: gradually, then all at once.
+
+She was back.
+
+Not dreaming. Not a grief hallucination, not the kind of vivid almost-memory that had followed her through the years after the funeral. She was genuinely, physically, impossibly back — in her childhood bedroom, on the morning of her first wedding, twenty-three years old and already aware of every mistake she was about to make.
+
+Elara sat very still for a long moment.
+
+Then she got up, walked to the vanity, and looked at her own face for the first time in what felt like a lifetime. Young. Unguarded. The expression of someone who still believed in the version of Dorian Ashwood she'd been shown.
+
+"Not this time," she said quietly to her reflection.
+
+She had four hours. That was enough to find the prenuptial agreement, read the clause she'd signed without reading, and understand exactly what she'd handed over.
+
+It was enough to start.`,
+
+"r2":`The first thing Mira Solenne noticed, upon opening her eyes in a body that was not hers, was that her brother was crying.
+
+He was twelve years old and sitting in the window seat of a room she did not recognize, his back to her, his shoulders doing the small careful movements of someone who had decided that crying quietly was the only acceptable form. He had always been like that, even before everything that came after. Even before the betrayals that would hollow him out into the thing that burned the capital.
+
+He wasn't that yet. She had time.
+
+"Caden," she said. Her voice came out higher than she expected — she was young again, she realized. Younger than she had been in years.
+
+He turned around quickly, wiping his face with the back of his hand in one practiced motion. "You're awake." His eyes were red. He was trying to look as if they weren't. "The physician said you'd sleep through dinner."
+
+"I feel fine." She sat up carefully, taking stock. The room was unfamiliar but the furniture was expensive. A guest room in a large house. "Where are we?"
+
+"Marchioness Vellery's estate. Father's meetings." He said it with the particular flatness of someone who had learned very young that their father's meetings were more important than they were. "You fell off the horse. Do you remember?"
+
+She didn't, because she hadn't been there. But the body's memory supplied something — a flash of ground coming up fast, the shock of it.
+
+"Vaguely," she said.
+
+She looked at her brother — really looked at him, the way she hadn't let herself do in the years when he'd become something she could only watch from a distance. Twelve years old. Still salvageable. Still, underneath the careful blankness, the boy she remembered from before.
+
+She had no idea yet how she was going to fix this. But she had time, and she was here, and she was not going to be a footnote.`,
+
+"r3":`The ceiling of her old apartment was the same water-stained beige it had always been.
+
+Sera Chen lay on her back and stared at it for approximately thirty seconds before the full weight of the situation arrived, at which point she sat up so fast she got dizzy and had to put her head between her knees.
+
+Twenty-two. She was twenty-two. She was in her first apartment, the one with the broken radiator and the landlord who communicated exclusively through passive-aggressive notes, and based on the particular quality of the morning light and the sound of the specific garbage truck that ran her street on Wednesdays, it was a Wednesday in March.
+
+A Wednesday in March, seven years ago.
+
+One month before she met Lucas Wren at the company orientation.
+
+She pressed the heels of her hands against her eyes and breathed through it. Okay. She was back. She didn't know why or how, and she suspected it didn't matter, because the universe had apparently decided she deserved a second pass at this and she was not going to waste time interrogating the logistics.
+
+The question was what to do with it.
+
+The easy answer was: avoid Lucas entirely. Transfer departments. Take the job offer she'd turned down because he'd seemed uncomfortable with the idea. Keep the apartment she'd given up to move into his place. Take the promotion she'd deferred twice because the timing was "never quite right" — meaning it had never been quite right for him.
+
+She could do all of that. She had the information and the clarity and the bone-deep certainty of someone who had already lived the outcome.
+
+The harder question was whether she actually wanted to.`,
+
+"r4":`She knelt with her hands bound and her chin up, because Isadora Vane had decided some years ago that if she was going to be destroyed, she would not be destroyed in a posture of submission.
+
+The executioner was a professional. He did not make eye contact. The crowd was large enough to generate its own particular warmth, even in the autumn air.
+
+She was thirty-one years old and she had been a fool.
+
+Not in the obvious ways. She had not been naive or sentimental or weak. She had been strategic, careful, and thorough, and she had made exactly one mistake: she had trusted three women who smiled easily, and she had never looked past the smiles to see what was underneath.
+
+The block was cold against her palms. She found herself, in the last seconds, not afraid — just furious. The clean, clarifying fury of someone who understands exactly where she went wrong and has absolutely no way to fix it.
+
+She fixed her eyes on the middle distance. Thought: next time I will be colder. Sharper. I will not collect allies. I will collect leverage instead.
+
+Then the axe fell.
+
+Then she opened her eyes in a room she recognized with a shock so violent she made a sound she would later be embarrassed about.
+
+Nineteen years old. The guest chambers of the Imperial Palace. Her first day at court, an hour before the audience that would determine whether she was given a position in the household or sent home to her family's provincial estate.
+
+She sat up slowly and examined her young hands in the morning light.
+
+Her first thought was: I have so much time.
+
+Her second was: I will not waste any of it being kind.`,
+
+"c1":`Wei Liang walked back to the Misty Peak Sect on a Tuesday.
+
+This was unremarkable in itself — cultivators walked back to their sects all the time. What was slightly more remarkable was that Wei Liang had been, by all accounts, in the middle of his Heaven-Shattering Tribulation three days ago, and Heaven-Shattering Tribulations did not typically conclude with the participant walking anywhere. They concluded with the participant ascending, or with a crater of variable size.
+
+He was not ascending. He had checked.
+
+The crater was also absent, which suggested the tribulation had ended in some third way that the cultivation texts did not account for, and Wei Liang had decided, somewhere on the six-mile walk back through the pine forest, that he was not going to think about that right now.
+
+What he was going to do was return to the sect, eat something from the cafeteria, and pretend the last three days had been a particularly vivid meditation retreat.
+
+The problem with this plan became apparent approximately thirty seconds after he crossed the outer gate, when he realized he could hear his disciples' conversations from forty feet away with perfect clarity. He had not been able to do that before. He filed this information away carefully.
+
+"Senior Wei." His head disciple, Ru Xian, fell into step beside him. She had the look of someone who had been waiting for several days and was choosing her words very carefully. "You've returned."
+
+"I have," he agreed.
+
+"The tribulation clouds were visible from here."
+
+"Unusual weather," Wei Liang said.
+
+A brief pause.
+
+"For three days," Ru Xian said.
+
+"Extended unusual weather," Wei Liang said, and walked into the cafeteria to complain about the soup.`,
+
+"c2":`The jade prison broke open on a Thursday.
+
+Shen Yue knew this because the first thing she had done, upon finding herself sealed in an indestructible jade chamber with nothing but ten thousand years of uninterrupted cultivation ahead of her, was establish a precise internal calendar. If she was going to be imprisoned indefinitely, she was at least going to know what day it was.
+
+It was a Thursday. The 3,652,058th day since her incarceration. Ten thousand years, two months, and eleven days, to be exact.
+
+The seal dissolved like morning frost — quickly, then all at once, and then she was standing in open air for the first time in a span of time that encompassed the entire recorded history of several mortal dynasties.
+
+The Demon Realm looked much as she remembered. Dark skies. Red earth. The particular quality of silence that meant predators were nearby and being thoughtful about it.
+
+What she had not expected was the figure standing approximately twelve feet from the former prison, seated on a flat rock with a scroll open across his knees, who looked up at her arrival with the expression of someone who had been waiting for a bus that was slightly late.
+
+He was tall. He had the particular quality of power that she associated with cultivators who had been doing it for a very long time without anyone to tell them to stop.
+
+"You're awake," he said. "I've been studying your cultivation method for approximately eight centuries. I have questions."
+
+Shen Yue looked at him for a long moment.
+
+"Who are you?" she asked.
+
+"The Demon King," he said. "Would you like tea? I've had time to prepare."`,
+
+"c3":`The needle did not move.
+
+Feng Dao watched the assessment master tap it twice, as if the problem was mechanical rather than spiritual, and then write something in his ledger with the particular careful neutrality of someone documenting a result they found embarrassing.
+
+Zero affinity. No spiritual roots. The kind of result that got you quietly removed from the prospective disciple list and handed a small consolation gift on the way out.
+
+"Elder Chu will want to speak with you," the assessment master said, which meant Elder Chu would offer him something between a gentle dismissal and an awkward charity placement. Feng Dao had watched it happen to three other hopefuls today. He knew the shape of what was coming.
+
+He also knew that the jade slip tucked against his ribs had, three months ago, done something to him that the assessment needle would never be able to measure. He could feel it sometimes — not the conventional rush of spiritual energy through established meridians, but something older and quieter, like water finding its own level underground.
+
+The dying wanderer had pressed it into his hands and said: don't let anyone test you again.
+
+He hadn't understood then. He was beginning to understand now.
+
+Elder Chu's office was small and smelled of old paper. The elder himself was a compact man with tired eyes who had been offering charity placements for thirty years and had developed, Feng Dao suspected, a genuine compassion for the people sitting across from him.
+
+"I'd like to stay," Feng Dao said, before the elder could begin. "I'll carry water. Sweep courtyards. Whatever is needed."
+
+Elder Chu looked at him for a moment. "You have no talent."
+
+"I know," Feng Dao said. "I'd like to stay anyway."`,
+
+"c4":`The herbalist had been in his territory for three years before Ren Jiuye was informed of it.
+
+This was embarrassing, in retrospect. It was his territory. He had cultivated it carefully — not in the spiritual sense, though that too, but in the sense of arranging it so that uninvited visitors either left promptly or stopped being a problem. The Demon Realm's eastern slope was not somewhere that people wandered into by accident and remained.
+
+Apparently no one had informed the herbalist of this.
+
+"She arrived in the spring of your third year in residence," his lieutenant told him, reading from notes with the carefully neutral expression of a man who had survived seven years of service by being very precise and never editorializing. "She appears to have wandered off a trade road and found the soil composition of interest. She has established a garden of approximately forty square feet. She has named several of the plants."
+
+"Named them," Ren Jiuye repeated.
+
+"Yes. She seems to have a naming convention. The large-leafed ones are all variations on 'broad.' The medicinal ones she's categorized by—"
+
+"Is she a cultivator?"
+
+"No spiritual roots detected. No combat capability. She is, as best we can determine, an ordinary mortal herbalist who has decided the eastern slope has excellent drainage."
+
+Ren Jiuye looked out his window at the distant slope. At this range he could, if he focused his spiritual sense, just detect the presence of something small and unhurried moving among growing things.
+
+"Has she been causing problems?"
+
+"No. She brought you tea last Thursday. She left it outside the main gate with a note saying the local variant of ghost-bell flower has properties you might find useful for qi regulation. The note had a small drawing of the plant."
+
+A pause.
+
+"She signed it," his lieutenant added. "Luo Qinghe."`,
+
+"s1":`The System appeared on a Wednesday, which Jade Carter had always considered a cursed day of the week, and in retrospect this was the least of her concerns.
+
+She died sometime around 11 PM in a fairly minor traffic incident that she spent approximately two seconds being sad about before waking up in what appeared to be a fantasy kingdom, which smelled of woodsmoke and horse and the particular urgency of a world that ran on magic and had never heard of indoor plumbing.
+
+The notification appeared before her eyes with the cheerful inevitability of a software update:
+
+⚠ TRANSMIGRATION COMPLETE. SYSTEM ASSIGNMENT IN PROGRESS.
+
+She had read enough of the genre to feel a brief, cautious hope. Combat system, she thought. Or maybe crafting. Something useful.
+
+⚠ SYSTEM ASSIGNED: SUPREME CULINARY SYSTEM (TIER: CELESTIAL)
+⚠ HOST ASSESSMENT COMPLETE.
+⚠ CURRENT COOKING LEVEL: EMBARRASSING.
+⚠ RECOMMENDED IMMEDIATE ACTION: LOCATE A POT. START WITH WATER.
+
+Jade stared at this for a long moment.
+
+SUGGESTED FIRST QUEST: Boil water without burning it.
+REWARD: 1 Culinary Point.
+NOTE: This quest has been offered because the System has assessed that more complex tasks are not yet appropriate.
+
+"I can boil water," she said aloud.
+
+⚠ ASSESSMENT PENDING DEMONSTRATION.
+
+She was sitting in what appeared to be an inn, at a wooden table, with a small leather pouch of coins she didn't remember acquiring and no other possessions. A fire burned in the hearth. A pot hung over it.
+
+She walked to the pot, filled it from the water barrel, and waited.
+
+The System watched in silence.
+
+The water boiled.
+
+⚠ QUEST COMPLETE. +1 CULINARY POINT.
+⚠ NEW QUEST AVAILABLE: Boil water intentionally.`,
+
+"s2":`Ethan Park allocated his stat points while sitting in a parking garage, because the notification had appeared in the middle of him changing a tire and he had decided to finish changing the tire before dealing with the end of the world as everyone knew it.
+
+The System had appeared globally at 9:43 AM on a Tuesday. By 9:45 it had become clear that this was not a collective hallucination, a coordinated prank, or a new form of augmented reality. By 9:50, every government on Earth was attempting to draft a response. By 10:15, the first monster wave had made the response somewhat academic.
+
+Ethan finished the tire, sat on the parking garage floor, and opened his character sheet.
+
+AVAILABLE STAT POINTS: 40
+STRENGTH | AGILITY | ENDURANCE | MANA | PERCEPTION | LUCK
+
+He looked at the options for a while.
+
+Every guide that had been posted in the six hours since the System appeared recommended a combat build. Strength and Agility for fighters, Mana for casters, Endurance for tanks. Luck was mentioned primarily as a warning: don't waste points on Luck. Luck is a secondary stat. Luck affects loot drops and random encounter outcomes. Luck is useless in direct combat.
+
+Ethan thought about this.
+
+He had never been particularly good at direct combat. He had been, his entire life, a man to whom things happened in unlikely ways — parking spots appearing, weather shifting, minor disasters narrowly avoided. He had always assumed this was coincidence.
+
+He put all forty points into Luck.
+
+⚠ UNUSUAL BUILD DETECTED.
+⚠ ARE YOU SURE?
+
+"Yes," he said.
+
+⚠ CONFIRMATION RECEIVED.
+⚠ NOTE: THE SYSTEM ACCEPTS NO RESPONSIBILITY FOR OUTCOMES.
+
+He stood up, gathered his tools, and went to find somewhere to be useful.`,
+
+"s3":`The dungeon said "finally, someone interesting" approximately four minutes after Marcus Hale crossed the threshold.
+
+He stopped walking.
+
+He had been descending the Abyssal Dungeon for the last twenty minutes on what his contract described as a standard B-rank clear: neutralize the boss, collect the core, submit the paperwork. Solo work, which suited him. He had been doing solo clears for three years and had developed the working method of someone who had learned that the only variable he could fully control was himself.
+
+He was not, in his professional experience, in the habit of hearing voices from the walls.
+
+"Hello?" he said, because he was the kind of person who responded to unexpected things with cautious politeness rather than immediate alarm. Alarm was inefficient.
+
+Silence for a moment. Then: "You can hear me." It sounded surprised.
+
+"Apparently," Marcus said. He looked at the walls. Stone, faintly luminescent, no obvious source for the voice. "Are you the dungeon?"
+
+"Yes." A pause. "You're the first person who's asked that. The others ran, or attacked the walls, or in one case began to cry."
+
+"Those all seem like reasonable responses," Marcus said. "Is this a trap?"
+
+"No. I have been waiting a very long time for someone with your particular combination of attributes." Another pause. "Would you like me to explain, or would you prefer to continue and discover it yourself? I have found that some people prefer the narrative experience."
+
+Marcus considered this.
+
+"Explain," he said. "I'm on a schedule."`,
+
+"s4":`Sierra Yun knew she was in the early build the moment she saw the loading screen.
+
+It was the original one — the placeholder art, the font they'd replaced in the first major patch, the progress bar that didn't actually correlate to anything meaningful and had driven QA absolutely insane for three weeks until someone finally hardcoded it to display in aesthetically pleasing increments. She had sat in the meeting where they made that decision. She had voted against it.
+
+The loading screen faded. She was standing in the capital city of Realm of Echoes, specifically in the market district, specifically next to a produce cart whose vendor was running through his three lines of ambient dialogue in a loop she had written on a Thursday afternoon when she was very tired and it showed.
+
+Patch 0.1. Pre-balance. Pre-economy fix. Pre approximately forty-seven other things that the team had spent eighteen months correcting.
+
+She had two hundred and thirty unpatched exploits at her disposal and the complete knowledge of every dungeon, questline, and hidden mechanic in the game. She also had, she checked, a level one Merchant class and twelve gold pieces.
+
+Somewhere on the other side of this city, a small shop contained an NPC named Sierra the Merchant, who sold mundane goods and had twelve lines of dialogue and represented what the dev team considered an appropriate Easter egg.
+
+She walked in the other direction.
+
+The first thing she needed was money. The second thing she needed was to find the item duplication exploit before they patched it out, and acquire the equipment that would make everything else significantly easier. The third thing she needed was to figure out, at some point, why she was here.
+
+She started with the money. One problem at a time.`,
+
+"v1":`Cecily Ashford had three days.
+
+She knew this with the particular certainty of someone who had read the source material five times and could reconstruct the plot from any point in it: three days before the scene in the south garden where she was supposed to corner Lady Mira Hastings in front of witnesses and say something cutting enough to constitute a public humiliation. That scene was the first domino. Everything that came after — the broken engagement, the social ruin, the exile, and in the worst route she'd played through, the execution — fell from it.
+
+She had woken up that morning as Cecily Ashford, villainess, and the first thing she had done was lie very still in the unfamiliar bed and take stock.
+
+She was real. The room was real. The heavy brocade of the curtains, the smell of powder and beeswax, the sound of maids beginning their morning work in the corridor outside — all of it was real in a way that the novel had never been.
+
+She was also, she noted, betrothed to a man she had never met in the form of the duke she'd read as a secondary antagonist, which was going to need managing.
+
+But first: the scene in the south garden.
+
+The obvious move was simply not to go. She could develop a convenient headache, remove herself from the situation, and let the plot try to find another way to start. Plots had momentum, she knew — the novel had mentioned that several times, usually in the context of why the villainess couldn't escape her arc — but momentum required her physical presence at specific locations.
+
+She could just. Not be there.
+
+She was composing a list of alternate locations she could be instead when a knock at the door interrupted her.
+
+"Lady Cecily? Lord Ashford has sent a letter."
+
+Cecily looked at the ceiling. "Come in," she said, and prepared to read whatever new complication had arrived.`,
+
+"v2":`Lady Rosalind Vane was doing everything right.
+
+This was not the natural state of a villainess — the genre typically required dramatic missteps, visible spite, and at least one scheme executed in an elaborate gown at a ball. Rosalind had provided all three, on schedule, with what she privately considered admirable consistency. She was cold to the heroine in public. She orchestrated two minor social setbacks. She deployed her fiancé as a pawn in a drawing-room maneuver that had worked exactly as planned.
+
+The problem was the Duke of Aldenmere, who was not following his assigned role.
+
+In the source narrative — which Rosalind was aware of only in the vague way that people sometimes feel they've lived through something before — the Duke was supposed to find all of this unattractive. He was supposed to look at her schemes and see an obstacle between himself and the story's true heroine, her younger sister Eveline.
+
+He was not looking at Eveline.
+
+"Your scheme with the Marchioness was rather elegant," the Duke said to her at the Vellery ball, appearing at her elbow without warning in the manner she was beginning to associate specifically with him. "I particularly admired the part where you used her own social ambition against her."
+
+Rosalind looked at him with the expression she kept for unexpected variables.
+
+"You weren't supposed to notice that," she said before she could stop herself.
+
+"I make a habit of noticing things," the Duke said, with what appeared to be genuine interest. "What's your next move?"
+
+This was not how this conversation was supposed to go.
+
+Rosalind looked across the room to where Eveline was being sweet and lovely at a small cluster of admirers.
+
+"I haven't decided," she said carefully.
+
+"Let me know when you do," the Duke said. "I find your decision-making process interesting."
+
+He drifted away. Rosalind stared after him for a moment longer than was advisable.`,
+
+"v3":`Countess Vivienne Marlowe had submitted her resignation from court on a Monday, which felt appropriately mundane for the act of ending a six-year career as the kingdom's foremost antagonist.
+
+The paperwork had been straightforward. The Empress had read it twice, looked at her for a long moment, and said: "You're serious."
+
+"I have purchased a property in the northern hills," Vivienne said. "I intend to retire there."
+
+"You're forty-one."
+
+"I'm aware."
+
+"The estate doesn't even have a proper road."
+
+"I find that reassuring," Vivienne said, "rather than concerning."
+
+She had been thorough in her exit. She'd handed off her political obligations, concluded her ongoing schemes in ways that didn't require her continued involvement, and arranged her affairs with the precision of someone who had spent six years planning things that couldn't be unplanned. By Friday she was on the road north.
+
+By the following Tuesday she was unpacking boxes in a house that smelled of old wood and needed significant work on the eastern wing, and which had, she had noted with satisfaction, absolutely nothing requiring her strategic intervention.
+
+The quiet lasted approximately nine days.
+
+On the tenth day, a carriage appeared on the unpaved road — the one she had considered reassuringly remote — bearing the royal crest and her former enemy, who was apparently now the Empress's close confidante and had decided, based on no evidence that Vivienne could understand, that they were friends.
+
+"I found your address in the court registry," Lady Mira said cheerfully, stepping out of the carriage and looking at the house with apparent delight. "What a marvelous ruin. Can I help unpack?"
+
+Vivienne looked at her for a long moment.
+
+"No," she said.
+
+"I'll start with the library," Mira said, and walked inside.`,
+
+"v4":`The memories arrived all at once, which was worse than arriving gradually.
+
+One moment she had been — someone else, somewhere else, doing something she could no longer quite recall. The next she was Lady Margot Delacroix, standing in a corridor of the Arenthal palace with the complete knowledge of twelve novels pressing against the inside of her skull like a headache that had been waiting to happen.
+
+She found a window seat and sat down before her legs decided to do something inconvenient.
+
+Twelve novels. She had read all of them, in another life that was already fading around the edges — the kind of devoted reader who tracked character arcs and anticipated plot beats and had opinions about the consistency of the secondary worldbuilding. She'd liked the series. She'd found Margot interesting as a recurring antagonist, if frustrating in the way that well-written villains were frustrating: you could see exactly how someone might become her, even while you watched her lose.
+
+She had not, at any point, considered that Margot might have a perspective.
+
+She considered it now.
+
+She was standing — sitting — in the corridor outside the council chamber, wearing a gown she recognized from the cover of the third novel. She was twenty-six years old, two months before the events of Novel One. She had time.
+
+She also had, she realized, looking back across twelve volumes with fresh eyes, a deeply irritating pattern to examine. The schemes. The losses. The narrative framing of her actions as inexplicable malice when the actual timeline, examined plainly, showed a woman responding to one genuine betrayal after another and being made to look like the aggressor for it.
+
+She had been written as the lesson.
+
+She declined to be the lesson.`,
+
+"a1":`Dr. Nora Vass discovered that the seed vault had survived on the same day she discovered that the militias hadn't.
+
+The vault itself was intact — the reinforced lower chambers had held against the fungal bloom, the temperature systems had maintained on backup power, and the genetic library was, by every measure she could apply with the equipment she had left, complete. Two hundred and forty thousand seed varieties. The agricultural heritage of a civilization that was busy trying to remember how to be a civilization.
+
+The militias were a more complicated situation.
+
+"The northern corridor is contested between three factions," her AI companion said, in the tone she had come to associate with information it considered relevant to share and was hoping she would not find distressing. "The Harrow group controls the river crossing. The Provisional Administration controls the road junction at Millhaven. A third group, which has not adopted a formal name but responds well to food, controls approximately forty miles of agricultural land between them."
+
+"Responds well to food," Nora repeated.
+
+"They are hungry," the AI said. "Most factions currently are."
+
+She looked at the manifest in her hands. The complete seed library, a portable climate unit, and one former agricultural research assistant — herself — who had been working alone in this vault for eleven months because her colleagues had, one by one, found reasons to leave. She did not blame them. She had also found reasons to leave, and had stayed anyway, because someone had to and she had already decided it was going to be her.
+
+"I need to find somewhere to plant these," she said. "Somewhere with water access, arable land, and at minimum a reluctant tolerance for my presence."
+
+"The faction that responds well to food," the AI said, with what Nora had learned to recognize as a suggestion.
+
+She looked at the seed manifest again.
+
+"Tell me about the land they're sitting on," she said.`,
+
+"a2":`The signal arrived at 3:17 AM on a Thursday, which was when Petra Solano did her most careful listening.
+
+Daytime transmissions were noisy — atmospheric interference, competing broadcasts from the settlement's own equipment, the simple problem of everyone being awake and generating electromagnetic noise. Night was cleaner. She had structured her schedule around it, sleeping from six PM to midnight, working through the quiet hours when the signal-to-noise ratio was as good as it got.
+
+She almost missed this one. It was on a frequency she monitored passively, a band that had been dead since the Cascade took out the relay infrastructure. Nothing should have been broadcasting there.
+
+She adjusted the tuner. The signal sharpened.
+
+It was fragmented — either the source was distant, or the encoding was deliberate, or both. She caught pieces: a header she didn't recognize, a repeated sequence that might have been a location marker, and one clear phrase that made her sit up straight.
+
+She ran it through her decryption tools. They were old and limited, but they caught the broad shape of things.
+
+The phrase, decrypted, was: seeking the operator at grid reference 7-7-Alpha.
+
+That was her grid reference. The one assigned to her station three years ago by the regional communications network, before the regional communications network stopped being a thing. It wasn't published anywhere. It lived in two documents: her original registration, and the network's master directory, which she had a copy of and which she had always assumed no one else did.
+
+Petra sat very still for a moment.
+
+Then she reached for her log and started writing down everything she'd received, because whatever this was, she wanted a record.`,
+
+"a3":`The monster had three subspecies. Dani Osei was almost certain of it.
+
+She'd been watching the Gate perimeter for six hours, which was not unusual for her, and had logged forty-three individual emergence events, which was a reasonable morning's work. What was less usual was the growing certainty that the B-rank classification in her field guide was doing a lot of heavy lifting to paper over what were, based on morphology alone, at minimum two and possibly three distinct organisms that someone had decided to lump together because they were the same approximate size and emerging from the same Gate.
+
+She made a note. Then another note. Then a small sketch with careful annotations indicating the variance in dorsal plating between the first type and the second, which was not subtle if you were looking for it.
+
+The Monster Classification Bureau's official position was that field reclassification required a minimum of seventy-two hours' observation and a formal submission to the regional review board. Dani had submitted fourteen formal reclassification requests in her three years with the Bureau. Four had been accepted. The others were "pending review," which she had come to understand meant "we'll get to it when we have time," which the Bureau perpetually did not.
+
+She would submit this one too. She would also, she decided, spend the full seventy-two hours.
+
+Her field partner, a secondment from the military liaison office, had been watching her take notes for the last hour with the expression of someone recalibrating their expectations.
+
+"You're going to say these are different species," he said.
+
+"I'm going to document sufficient evidence to demonstrate that these are different species," Dani corrected. "There's a distinction."
+
+"Is there a practical one?"
+
+"Different evacuation protocols," she said. "Potentially. If I'm right."
+
+He looked at the Gate. He looked at her notes. "How long will this take?"
+
+"Three days," she said. "Minimum."`,
+
+"a4":`The geologist's report was four pages long and Mayor Delia Cross read it three times.
+
+It did not improve on the third reading.
+
+The Free Settlement of Halcyon had been built on an aquifer that was, according to Dr. Venn's careful, apologetic language, depleting at a rate inconsistent with sustainable long-term use. The settlement's water consumption, which had grown alongside the settlement itself over the past four years, had outpaced the aquifer's natural recharge rate. The projections, Dr. Venn wrote, suggested eighteen months of viable supply under current usage conditions.
+
+Perhaps less, if the summer was dry.
+
+Delia set the report down on her desk and looked out the window at the settlement her council had spent four years building. The school on the eastern slope. The medical post. The market square, which on Tuesdays filled with people who had learned, slowly and painstakingly, to trust each other enough to trade.
+
+Four thousand people.
+
+The first thing she felt was the specific terror of someone who has been handed information that cannot be unfelt. The second thing she felt was the equally specific discipline of someone who has been a mayor through three crises already and has learned that terror, while reasonable, was not the first tool to reach for.
+
+She thought about who else knew.
+
+Dr. Venn. His assistant. Possibly the data; she'd need to understand who had access to the geological survey records.
+
+She thought about who she could tell, and when, and in what order.
+
+She thought about the council member who had been quietly stockpiling supplies for the last six months.
+
+She picked up the report again.`,
+
+"ac1":`Maya Ashford found out about the second curriculum on her forty-third day at Elsworth Academy, in the library, at eleven o'clock at night.
+
+She hadn't been looking for it. She had been looking for a primary source on the Aldenmere reforms that three different professors had cited and the library catalog insisted was on the fourth floor, which it wasn't, and the process of finding this out had taken her through two floors and six sections and eventually into the old periodicals room where she was fairly certain no one had been since the last decade.
+
+The folder was in a misfiled box. It was not, technically, the document she had come looking for. What it was, she realized within the first two pages, was the orientation packet that had apparently been distributed to the incoming class of legacy students at the start of the year.
+
+She read it twice.
+
+Elsworth Academy had, in addition to its formal curriculum, a parallel structure of obligations, relationships, and evaluations that the legacy students had been navigating since childhood. Not informal — there were meetings, assessments, something called the Recognition process that appeared to involve the deans and happened in the second semester.
+
+None of this was in the materials she had received.
+
+Maya sat in the dusty periodicals room and understood, with the clarity of someone connecting dots that had been bothering her for forty-three days, why certain assignments had seemed to matter more than the grades would suggest, why some professors responded to some students differently, and why the student council president had looked at her with that particular expression that she had been unable to categorize.
+
+She had been playing a game she hadn't known existed.
+
+She put the folder back. Then she took it out again.
+
+She needed to read it a third time.`,
+
+"ac2":`The folder had been sitting in Evie Huang's desk drawer for nine days.
+
+She was aware of exactly how long it had been sitting there because she had been not-looking-at-it for exactly that duration, which required a specific kind of consistent effort. She was good at consistent effort — it was, more or less, the skill that had gotten her to first place (or second place, depending on the exam) for three consecutive years.
+
+The folder was labeled in neat handwriting: RE: HUANG, EVIE / CALLOWAY, JAMES — BEHAVIORAL ASSESSMENT.
+
+The student who had handed it to her — Clara Park, third year, psychology major, with the specific satisfaction of someone delivering findings they were proud of — had said: "I've been observing you both for my methods practicum. I think you should read this. I think it will be clarifying."
+
+Evie had said thank you, which she considered a minor miracle of social functioning given what she had actually been thinking.
+
+She had not opened the folder.
+
+She had, however, thought about it for nine days with the intensity she usually reserved for unsolved problem sets, which suggested it was either very important or very threatening or both.
+
+Across the library, James Calloway was doing what he always did — reading at approximately twice the speed of everyone around him and pretending not to notice her in the way that required, she had always suspected, the same amount of effort she spent pretending not to notice him. He had been doing it slightly differently for the past nine days. A fraction more alert to the room. A fraction more carefully neutral.
+
+He had noticed she was acting differently.
+
+He hadn't said anything.
+
+The folder sat in her desk drawer and waited.`,
+
+"ac3":`The coffee appeared without announcement on a Tuesday.
+
+Lena Park had been in the library since seven AM, which was not unusual, and had been at the same table in the third-floor reading room since seven AM, which was also not unusual, and had been the only person at that table for all six hours of that time, which was what made the appearance of a coffee cup at her elbow — and, behind the coffee cup, Theo Vasilis — so jarring.
+
+"You've been misreading the Aldenmere primary source," he said, by way of greeting. He sat down. He did not ask if the chair was available.
+
+Lena looked at the coffee. Then at him. "I don't remember inviting you to sit down."
+
+"You have the 1887 translation," he said. "It's a bad translation. The passage you've been building your argument from translates more accurately as 'subject to' rather than 'constrained by.' Changes the whole reading."
+
+She looked at her notes. She looked at the passage.
+
+She had been building her argument from it for two weeks.
+
+"I have access to the 1923 critical edition," Theo said. "If you want to check."
+
+The frustration was significant. The frustration was also entirely directed at the translation problem rather than at him, which felt like a distinction worth noting.
+
+"Why are you telling me this?" she said.
+
+He shrugged slightly. "It seemed like relevant information."
+
+"You could have let me turn in a flawed argument and improved your own grade curve."
+
+"I could have," he said, with the tone of someone who had considered this and found it uninteresting. "Do you want the critical edition or not?"
+
+Lena looked at her notes one more time.
+
+"Fine," she said.`,
+
+"ac4":`Cora Shen's plan for her final year was, in its entirety: do not be interesting.
+
+She had been interesting at her previous school and it had gone badly. Not in a dramatic way — no single catastrophe, just the particular grinding exhaustion of a social situation that had gotten away from her, followed by everyone involved having strong opinions about it for the next eighteen months. She was not going to do that again.
+
+Whitmore Academy had no context for her. No one here knew about the situation, or what she'd said, or the way it had gotten around. She was a transfer student from out of state, and she could be whoever a transfer student from out of state chose to be.
+
+She chose to be boring.
+
+Day one was successful. She attended her classes, took notes, ate lunch at a table near the window with a book open, and spoke to approximately four people in passing. No one looked at her with any particular interest.
+
+Day two was also successful.
+
+Day six was when Felix Arden sat across from her at breakfast without asking, looked at her for a moment, and said: "You're doing it very deliberately."
+
+Cora looked up from her book. "Doing what?"
+
+"Being forgettable." He said it without judgment, more with the interest of someone identifying a technique. "It's quite good. The book as a prop, the window seat. The way you respond just warmly enough to not seem unfriendly but never open anything up."
+
+He was right. She had refined this approach over several months.
+
+"Thank you," she said, and went back to reading.
+
+He didn't leave. "What happened at your last school?" he asked.
+
+Cora turned a page she hadn't read. "That's not a conversation we're having."
+
+"Okay," he said agreeably, and got out his own book.
+
+He came back the next morning.`,
+
+"m1":`The briefing happened in an Uber, which Nina Cho considered adequate given the circumstances.
+
+"We met at my cousin's engagement party two years ago," she said. "You're an architect. We've been together for eleven months. My grandmother will ask how we met — I'll handle that question because she'll ask me first. My aunt will ask where you're from. You can answer that honestly. My mother will be politely skeptical but won't push because that's not how she operates. My father will ask about your five-year plan."
+
+Across from her, Marcus Cole — recommended by a service that had, according to their website, "over two hundred five-star events" and references she had actually checked — was taking occasional notes on his phone. He had been professional, unhurried, and had not once made her feel strange about any of this.
+
+"What's your answer to the five-year plan question?" he asked.
+
+"For yourself, or for our relationship?"
+
+"Both."
+
+"For yourself: whatever's true. For our relationship: say we're taking it one day at a time. My father will respect that more than specifics."
+
+Marcus nodded. "And the cousin — does she know?"
+
+"Absolutely not." Nina looked out the window. "She would tell everyone and make it a thing."
+
+"Understood." He put his phone away. "Anything else?"
+
+"Don't be too charming. My family will find it suspicious. Be quietly attentive — like you're interested in what I'm saying but you're not performing it."
+
+He looked at her. "That won't be difficult."
+
+Nina chose to interpret this as professional reassurance and not examine it further.
+
+They arrived at the party. Marcus got out of the Uber and held the door, and Nina's grandmother, who had somehow materialized at the entrance in the six seconds it took to exit the vehicle, got to them before anyone else did.`,
+
+"m2":`Daniel Park had owned his key for exactly three days when he used it to accidentally enter the wrong apartment.
+
+This was, he would later establish, entirely the building's fault. The handover notes left by the previous tenant of 5B had warned him about the key situation in clear and specific language. He had not read the handover notes because he had assumed, reasonably, that handover notes for a standard apartment would contain standard apartment information — parking assignments, recycling schedules, the landlord's emergency number — and had skimmed them and put them in a drawer.
+
+The woman in 4B was standing in her kitchen making tea when he walked in, and they looked at each other for a moment with the mutual alarm of two people who had each just discovered an unexpected variable.
+
+"This is 5B," Daniel said.
+
+"This is 4B," Sara Lin said. She put down her mug. "Your key opens my door."
+
+"Apparently." He looked at his key. He looked at the door. "I'm so sorry. I had no idea."
+
+"The previous tenant left notes about it," she said. "I read mine."
+
+"I did not read mine," Daniel said.
+
+"I gathered." She seemed to be calibrating something. "The landlord knows. It's been on his list for three years."
+
+"Of course it has." He took a step back toward the door. "Again, I'm genuinely sorry. I'll leave immediately."
+
+"The tea's already made," she said, which he interpreted as neither an invitation nor a dismissal but something in the precise middle that didn't quite have a name.
+
+He stood in the doorway for a moment.
+
+"I'm Daniel," he said. "5B."
+
+"Sara," she said. "4B. Do you take milk?"`,
+
+"m3":`On the morning the system broke, Hana Mori arrived at the platform to find her seat taken.
+
+This had not happened before. In two years and four months of the 8:12 express, the fourth car, the aisle seat — the right side, three rows from the end, next to the window seat that was always occupied by the time she arrived — the seat had always been available. She had never considered the possibility that it wouldn't be. It was simply there, the way the train was simply there, the way the coffee cart was simply there on Tuesdays and Thursdays.
+
+A businessman with a wheeled case had settled into it and was already deep in his phone.
+
+Hana stood at the end of the car and processed this.
+
+Window Seat Guy had already arrived. He was in his window seat, as always — physical book today, something with a dark spine — and he had the expression of someone who had also noticed the deviation and was waiting to see what she would do about it.
+
+She walked down the aisle and sat in the window seat.
+
+There was a moment of profound adjustment. She had never sat on this side. The light was different. The view was different. The particular quality of the seat was different — a fraction firmer than she was used to.
+
+He shifted slightly, making room, and they spent thirty-seven minutes in the new configuration without acknowledging that anything had changed.
+
+As the train pulled into the city terminal, without looking up from his book, he said: "You're better at the window. You don't block the light."
+
+Hana considered this.
+
+"You're better at the aisle," she said. "You don't sprawl."
+
+"We're agreed, then," he said, and went back to reading.
+
+She didn't move until the train had fully stopped.`,
+
+"m4":`Jules Navarro discovered the problem on a Sunday morning, in her kitchen, over coffee, while reviewing her confirmed bookings for the spring.
+
+The Hargrove-Penn wedding. March 15th. Two hundred guests, seated dinner, the four-course menu she and the client had spent three hours finalizing in October. Deposit paid, specialty ingredients already sourced, two additional staff already hired. Well within the sixty-day window. Completely locked.
+
+She had been so pleased about this booking.
+
+She put down her coffee and read the name again.
+
+Marcus Hargrove.
+
+There was a small, ungenerous part of her that considered the possibility that it was a different Marcus Hargrove. It was not an impossible name. People could share names. This Marcus Hargrove could be entirely unrelated to the Marcus Hargrove she had spent one and a half semesters almost dating at university before a miscommunication and a semester abroad had turned "almost" into "never quite."
+
+She opened the full client file.
+
+The photo on the venue liaison's contact sheet was small and slightly low-resolution.
+
+It was not, unfortunately, a different Marcus Hargrove.
+
+Jules sat with this for a moment.
+
+Then she did what she had always done with information she found inconvenient: she filed it in the part of her mind labeled "not relevant to work," finished her coffee, and spent the rest of the morning reviewing the menu choices with professional focus.
+
+She had catered three weddings this year. She had catered one in a thunderstorm. She could handle this.
+
+She was almost certain she could handle this.`,
+
+"f1":`The account in room seven had been making sounds for three days before Seraphine Vaux mentioned it to anyone.
+
+This was not negligence. She had monitored it carefully — sitting with her back to the opposite wall each evening after the Athenaeum closed, listening to the sounds and taking notes on their frequency and quality. The account was a sealed record from the founding era, stored in a lead-and-cedar case that was itself stored inside a locked alcove that required her specific authorization to open. It had been silent for, according to the Athenaeum's records, three hundred and eleven years.
+
+The sounds were not loud. They were more like pressure than sound — the quality of something on the other side of a door that wanted, in a general sense, to be opened.
+
+She filed the observation in her monitoring log and continued with her work.
+
+The morning the researcher arrived, she was cataloguing a grief fragment from the northern provinces — someone's unnamed regret, three decades old, which had stopped being articulable and become something more like texture. It came to her as a faint golden pressure just behind her eyes when she held it, which her colleagues had decided was a neurological quirk and which the Athenaeum's charter called sympathetic resonance.
+
+She logged the grief fragment under G/N-REGIONAL, noted its approximate age and emotional signature, and was resealing its storage container when the reading room door opened and the new researcher presented his letter of introduction from the Institute for Historical Recovery.
+
+She had never heard of the Institute for Historical Recovery.
+
+He wanted access to the founding-era materials.
+
+She looked at him for a moment — the kind of looking she usually tried not to do in professional settings — and noted that he had the particular quality of someone who was used to things opening for him.
+
+"Those materials are restricted," she said.
+
+"I understand," he said. "I have the relevant clearances in the letter."
+
+He did, in fact, have the relevant clearances. She checked twice.`,
+
+"f2":`The first technical assessment had gone flawlessly, which was the problem.
+
+Maren stood in the anteroom of the Royal Apothecary Commission's testing facility and reviewed her strategy. Pass the technical assessments — this was unavoidable; she could not make herself perform badly at things she had spent fifteen years learning, and the assessors would see through obvious fumbling immediately. Fail the interpersonal ones. Show enough eccentricity, enough social friction, enough of the personality that made excellent potion-makers genuinely difficult to employ, that the Commission would conclude that her talent was not worth the complication.
+
+She had three more assessments before the final recommendation. Today's had been the standard competency evaluation: six potions of escalating complexity, timed, assessed blind. She had completed all six in forty-three minutes. The previous record, her assessor had told her with visible surprise, was fifty-one.
+
+She needed to be worse at the next one. Not obviously worse — she had seen what happened to candidates who tried to throw an assessment and didn't do it convincingly. Subtly worse. Slightly imprecise. The kind of small errors that suggested talent without suggesting masterwork.
+
+The anteroom door opened.
+
+The Commissioner for Tier-Three Assessment was a man she hadn't met yet — not any of the usual rotating assessors, who she'd researched carefully. He was perhaps forty, unhurried, with the look of someone who spent a lot of time reading and very little time being impressed.
+
+He looked at her for a moment.
+
+"You completed the advanced potions in forty-three minutes," he said.
+
+"I got lucky with the temperature stabilization on the fourth," she said.
+
+"You didn't," he said pleasantly. "You used a technique that isn't in the standard curriculum. I'm curious where you learned it."
+
+She reassessed.
+
+"I read a lot," she said carefully.`,
+
+"f3":`The offering was a full meal this time: rice, braised vegetables, something that smelled strongly of garlic and ginger, and a small cup of tea placed at the foot of the shrine with the careful precision of someone who had decided that if a thing was worth doing it was worth doing properly.
+
+The God of Forgotten Crossroads watched this from the comfortable remove of his non-corporeal state and tried to remember the last time anyone had left him a hot meal.
+
+Edna had left bread crusts, primarily. Occasionally a hard-boiled egg. She had been practical rather than reverent, which he had found more comfortable than reverence, and her weekly complaints about her neighbors had constituted a form of connection that he had come to miss more than he would have predicted.
+
+That had been three months ago. He had been readjusting to silence.
+
+The young woman — Edna's granddaughter, he knew, having observed the inheritance process with the low-key interest he took in things involving his only worshipper — had been leaving offerings for two months now, escalating in quality from the bread crusts she'd started with. She had also, he had noted, been leaving notes.
+
+He could read the current one from here. It was written in careful, deliberate handwriting: I know you're there. I can feel it, the same way Grandma said she could. I'm not asking for anything big. I'd just like to know if you exist.
+
+Three hundred years of silence.
+
+He could maintain three hundred years and one more day. It would cost him very little.
+
+The tea was still steaming.
+
+He reached across the boundary between his state and the material world — something he had not done in three centuries — and let the steam move in a direction it wasn't going to move on its own.
+
+A pause.
+
+Then her handwriting appeared on the note, beneath her question: Oh. Okay. Hello.`,
+
+"f4":`Lyra Crestwood discovered what she could do on a Tuesday in September, which was also the Tuesday she had been assigned to survey a two-mile stretch of the Aldenmere forest boundary for a routine map update.
+
+She had been a cartographer's apprentice for three months at that point — not yet trusted with important work, assigned the kind of survey that needed doing but didn't need doing particularly well. She took it seriously anyway, because she took everything seriously, and she had her tools and her notebooks and the quiet focus that made fieldwork feel like a form of rest.
+
+The problem was the half-mile where the forest had grown into the surveyors' path. Not dramatically — just enough to make the existing map inaccurate, the path narrowed to something more like a deer track. She noted this, drew the corrected boundary, and thought: it would be useful if there was a cleaner route through here. Something more navigable.
+
+She sketched it. More a thought than a proper addition — a light pencil line showing where a path might go if the undergrowth were managed, curving around the two largest oaks and emerging at the eastern boundary marker.
+
+She thought nothing more of it and finished her survey.
+
+The following Tuesday she was assigned the same stretch.
+
+The path was there.
+
+Not a deer track, not a suggestion — a clear, navigable route through the forest, exactly where she had drawn it, as if it had been maintained for years. The undergrowth on either side was undisturbed. The trees were untouched. It was simply a path that had not been there the week before and was there now.
+
+Lyra stood at the entrance to the path for a long time.
+
+Then she took out her notebook and drew a very careful, very accurate map of exactly what existed, and made no notations about what she had drawn the week before.`
+};
+
+// ── PROGRESS BAR ──────────────────────────────────────────────────────
+function updateProgress(){
+  if(!genText.length)return;
+  const pct=Math.round((dispChars/genText.length)*100);
+  document.getElementById('progress-bar').style.width=pct+'%';
+  document.getElementById('progress-label').textContent=pct+'%';
+}
 
 // ── INIT ──────────────────────────────────────────────────────────────
 buildSidebar();
